@@ -1220,5 +1220,25 @@ document.addEventListener("keydown", function(ev){
 render();
 
 </script>
+
+  <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getDatabase } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCdSfpNs65DrxGcIwJFUBqsOMQaIIGV0fs",
+    authDomain: "shopping-list-72865.firebaseapp.com",
+    projectId: "shopping-list-72865",
+    storageBucket: "shopping-list-72865.firebasestorage.app",
+    messagingSenderId: "360204018659",
+    appId: "1:360204018659:web:f7988f5ff44bfc3b9b36d6"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const database = getDatabase(app);
+
+  console.log("Firebase connected");
+</script>
+  
 </body>
 </html>
