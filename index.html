@@ -1238,9 +1238,10 @@ render();
   };
 
   const app = initializeApp(firebaseConfig);
-  const database = getDatabase(app);
 
-  console.log("Firebase connected");
+firebaseDB = getDatabase(app);
+
+console.log("Firebase connected");
 </script>
   
 </body>
