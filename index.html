@@ -483,6 +483,9 @@ try{
     if(parsed && parsed.shops && parsed.shops.length) state = parsed;
   }
 }catch(e){}
+
+  var firebaseDB = null;
+
 function persist(){
   try{ window.localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){}
 }
