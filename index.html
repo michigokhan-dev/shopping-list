@@ -1251,6 +1251,16 @@ render();
 firebaseDB = getDatabase(app);
 
 console.log("Firebase connected");
+
+onValue(ref(firebaseDB, "shopping-list"), (snapshot) => {
+  const data = snapshot.val();
+
+  if (data) {
+    state = data;
+    render();
+  }
+});
+    
 </script>
   
 </body>
