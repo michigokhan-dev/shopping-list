@@ -487,7 +487,16 @@ try{
   var firebaseDB = null;
 
 function persist(){
-  try{ window.localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){}
+  try{
+    window.localStorage.setItem(LS_KEY, JSON.stringify(state));
+
+    if(firebaseDB){
+      set(ref(firebaseDB, "shopping-list"), state);
+    }
+
+  }catch(e){
+    console.error(e);
+  }
 }
 function t(){ return STR[state.lang] || STR.en; }
 function shop(){ return state.shops.filter(function(s){return s.id===state.active;})[0] || state.shops[0]; }
