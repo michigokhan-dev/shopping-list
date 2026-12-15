@@ -1247,11 +1247,11 @@ render();
     appId: "1:360204018659:web:f7988f5ff44bfc3b9b36d6"
 };
 
-  const app = initializeApp(firebaseConfig);
+const app = initializeApp(firebaseConfig);
+const database = getDatabase(app);
+const firebaseDB = database;
 
-firebaseDB = getDatabase(app);
-
-console.log("Firebase connected");
+console.log("Firebase connected", firebaseDB);
 
 onValue(ref(firebaseDB, "shopping-list"), (snapshot) => {
   const data = snapshot.val();
