@@ -490,8 +490,11 @@ function persist(){
   try{
     window.localStorage.setItem(LS_KEY, JSON.stringify(state));
 
-    if(firebaseDB){
-      set(ref(firebaseDB, "shopping-list"), state);
+    if(window.firebaseDB){
+      window.firebaseSet(
+        window.firebaseRef(window.firebaseDB, "shopping-list"),
+        state
+      );
     }
 
   }catch(e){
@@ -1250,6 +1253,10 @@ render();
 const app = initializeApp(firebaseConfig);
 const database = getDatabase(app);
 const firebaseDB = database;
+
+window.firebaseDB = database;
+window.firebaseSet = set;
+window.firebaseRef = ref; 
 
 console.log("Firebase connected", firebaseDB);
 
