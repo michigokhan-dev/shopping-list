@@ -54,6 +54,9 @@ input,textarea{font:inherit;color:var(--ink)}
 .brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:1.02rem;letter-spacing:-.01em}
 .brand img{width:34px;height:34px;border-radius:9px;object-fit:cover}
 .shops{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.sync-status{margin-top:7px;font-size:.78rem;font-weight:700;color:var(--muted)}
+.sync-status.ok{color:var(--green-dark)}
+.sync-status.err{color:var(--red)}
 .shop-tab{
   padding:8px 16px;border-radius:999px;background:var(--surface);border:1.5px solid var(--line);
   font-weight:700;font-size:.95rem;box-shadow:var(--shadow);
@@ -269,6 +272,7 @@ details.group .inner{padding:0 12px 14px}
     </div>
   </div>
   <div class="shops" id="shopTabs"></div>
+  <div class="sync-status" id="syncStatus" role="status">● Sync / Sinkron: connecting… / menghubungkan…</div>
 </div></div>
 
 <main class="wrap" id="app"></main>
@@ -324,7 +328,7 @@ en:{
   installWarn:"⚠️ If the preview says \u201CMuse\u201D instead of \u201CShopping List\u201D, tap Cancel — you are about to add Muse, not this list. Open the list's own page in Safari first, then do the steps again.",
   installDone:"Shopping List is on your home screen ✓",
   helpShareT:"👫 Same list on both phones",
-  helpShare:"Each phone keeps the list in its own memory. To pass it across: tap \u201CSend list on WhatsApp\u201D and send it. On the other phone, copy the message, open this app, tap \u201CPaste list\u201D and paste — the items land on that phone's list, in that phone's language.",
+  helpShare:"Both phones use the same Firebase list. Add, tick or delete a product on one phone and it appears on the other phone automatically, as long as both phones open the same link and have internet. The green Sync line at the top shows when you are connected. Language stays separate on each phone.",
   helpOffT:"📴 No internet in the shop",
   helpOff:"Open the list once before you go in. Inside, with no signal, you can still tick everything off — ticks are kept on the phone. When you are out and internet is back, tap Finished and send the message on WhatsApp.",
   // sheets
@@ -412,7 +416,7 @@ id:{
   installWarn:"⚠️ Kalau pratinjaunya tertulis \u201CMuse\u201D, bukan \u201CShopping List\u201D, ketuk Batal — kamu akan menambahkan Muse, bukan daftar ini. Buka dulu halaman daftar ini sendiri di Safari, lalu ulangi langkahnya.",
   installDone:"Shopping List sudah ada di layar utama ✓",
   helpShareT:"👫 Daftar yang sama di dua ponsel",
-  helpShare:"Setiap ponsel menyimpan daftar di memorinya sendiri. Untuk memindahkannya: ketuk \u201CKirim daftar lewat WhatsApp\u201D lalu kirim. Di ponsel satunya, salin pesannya, buka aplikasi ini, ketuk \u201CTempel daftar\u201D lalu tempel — barangnya masuk ke daftar ponsel itu, dalam bahasa ponsel itu.",
+  helpShare:"Kedua ponsel memakai daftar Firebase yang sama. Tambah, centang, atau hapus produk di satu ponsel dan perubahan itu muncul otomatis di ponsel satunya, asalkan kedua ponsel membuka tautan yang sama dan ada internet. Tulisan Sync hijau di atas menunjukkan kamu sudah terhubung. Bahasa tetap terpisah di setiap ponsel.",
   helpOffT:"📴 Tanpa internet di toko",
   helpOff:"Buka daftarnya sekali sebelum masuk. Di dalam, walaupun tidak ada sinyal, semua tetap bisa dicentang — centangnya tersimpan di ponsel. Setelah keluar dan internet kembali, ketuk Selesai lalu kirim pesannya lewat WhatsApp.",
   close:"Tutup", cancel:"Batal", save:"Simpan", del:"Hapus",
@@ -467,7 +471,10 @@ var SHOP_SUGGESTIONS = {
   id:["Aldi","Lidl","Sainsbury's","Asda","Morrisons","Waitrose","M&S","Co-op","Iceland","Pasar Turki","Tukang daging","Toko sayur","Costco"]
 };
 
-/* ---------- state (kept in this phone's own memory) ---------- */
+/* ---------- state ----------
+   Shared between both phones (Firebase): shops + saved products.
+   Kept only on this phone: lang, active shop, who, installDismissed.
+   So your wife changing language or shop tab does not change yours. */
 var LS_KEY = "ev-shopping-linkli-v1";
 var uidSeq = Date.now();
 function uid(){ return "u"+(++uidSeq); }
@@ -475,28 +482,134 @@ function defaultState(){
   var tesco = {id:uid(), name:"Tesco", items:[]};
   return {lang:"en", shops:[tesco], active:tesco.id, saved:[], who:"Gokhan"};
 }
+/* SYNC HELPERS START */
+/* Firebase Realtime Database drops empty arrays and null values, and can
+   return a list as an object with numeric keys. Always run data coming
+   from Firebase (or old local storage) through normalizeShared() so the
+   rest of the app can safely use .filter() / .map() / .length. */
+function toArray(v){
+  if(Array.isArray(v)) return v.filter(function(x){ return x != null; });
+  if(v && typeof v === "object"){
+    return Object.keys(v)
+      .sort(function(a,b){ return (parseInt(a,10)||0) - (parseInt(b,10)||0); })
+      .map(function(k){ return v[k]; })
+      .filter(function(x){ return x != null; });
+  }
+  return [];
+}
+function normalizeShared(data){
+  data = data || {};
+  var shops = toArray(data.shops).map(function(sh){
+    sh = sh || {};
+    return {
+      id: sh.id || uid(),
+      name: sh.name || "Tesco",
+      items: toArray(sh.items).map(function(i){
+        i = i || {};
+        return {
+          uid: i.uid || uid(),
+          k: i.k || null,
+          n: i.n || null,
+          q: Math.max(1, parseInt(i.q, 10) || 1),
+          done: !!i.done
+        };
+      })
+    };
+  });
+  if(!shops.length) shops = [{id:uid(), name:"Tesco", items:[]}];
+  var saved = toArray(data.saved).map(function(sv){
+    sv = sv || {};
+    return {k: sv.k || null, n: sv.n || null, photo: sv.photo || null};
+  });
+  return {shops: shops, saved: saved};
+}
+/* Union merge, used only for a change made in the first moment before the
+   first Firebase snapshot arrives: it must not wipe out what the other
+   phone added. Local version wins for the same item; a deletion made in
+   that first moment simply reappears instead of deleting the other
+   phone's items. */
+function mergeSharedStates(server, local){
+  var shopsById = {}, shopOrder = [];
+  server.shops.concat(local.shops).forEach(function(sh){
+    if(!shopsById[sh.id]){ shopsById[sh.id] = {id:sh.id, name:sh.name, items:[]}; shopOrder.push(sh.id); }
+    var target = shopsById[sh.id];
+    target.name = sh.name;
+    var itemsByUid = {}, itemOrder = [];
+    target.items.concat(sh.items).forEach(function(i){
+      if(!itemsByUid[i.uid]) itemOrder.push(i.uid);
+      itemsByUid[i.uid] = i;
+    });
+    target.items = itemOrder.map(function(id){ return itemsByUid[id]; });
+  });
+  var savedById = {}, savedOrder = [];
+  server.saved.concat(local.saved).forEach(function(sv){
+    var id = refId(sv);
+    if(!savedById[id]) savedOrder.push(id);
+    savedById[id] = sv;
+  });
+  return normalizeShared({
+    shops: shopOrder.map(function(id){ return shopsById[id]; }),
+    saved: savedOrder.map(function(id){ return savedById[id]; })
+  });
+}
+/* SYNC HELPERS END */
+function currentSharedState(){
+  return JSON.parse(JSON.stringify({shops: state.shops, saved: state.saved}));
+}
 var state = defaultState();
 try{
   var raw = window.localStorage.getItem(LS_KEY);
   if(raw){
     var parsed = JSON.parse(raw);
-    if(parsed && parsed.shops && parsed.shops.length) state = parsed;
+    if(parsed && parsed.shops){
+      var shared0 = normalizeShared(parsed);
+      state = {
+        lang: parsed.lang === "id" ? "id" : "en",
+        shops: shared0.shops,
+        active: parsed.active,
+        saved: shared0.saved,
+        who: parsed.who || "Gokhan",
+        installDismissed: !!parsed.installDismissed
+      };
+      if(!state.shops.some(function(sh){ return sh.id === state.active; })){
+        state.active = state.shops[0].id;
+      }
+    }
   }
 }catch(e){}
-
-  var firebaseDB = null;
-
+var lastSharedJSON = JSON.stringify(currentSharedState());
+function applySharedState(shared){
+  state.shops = shared.shops;
+  state.saved = shared.saved;
+  if(!state.shops.some(function(sh){ return sh.id === state.active; })){
+    state.active = state.shops[0].id;
+  }
+  lastSharedJSON = JSON.stringify(currentSharedState());
+  try{ window.localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){}
+}
+function setSyncStatus(kind){
+  var el = document.getElementById("syncStatus");
+  if(!el) return;
+  if(kind === "connected"){
+    el.textContent = "● Sync / Sinkron: connected ✓ / terhubung ✓";
+    el.className = "sync-status ok";
+  }else if(kind === "error"){
+    el.textContent = "● Sync / Sinkron: not connected — check Firebase rules / belum terhubung — periksa aturan Firebase";
+    el.className = "sync-status err";
+  }else{
+    el.textContent = "● Sync / Sinkron: connecting… / menghubungkan…";
+    el.className = "sync-status";
+  }
+}
 function persist(){
   try{
     window.localStorage.setItem(LS_KEY, JSON.stringify(state));
-
-    if(window.firebaseDB){
-      window.firebaseSet(
-        window.firebaseRef(window.firebaseDB, "shopping-list"),
-        state
-      );
-    }
-
+    var shared = currentSharedState();
+    var json = JSON.stringify(shared);
+    if(json === lastSharedJSON) return; /* only a local setting changed */
+    lastSharedJSON = json;
+    if(window.firebaseSaveShared) window.firebaseSaveShared(shared);
+    else window.__pendingShared = shared; /* Firebase module not loaded yet */
   }catch(e){
     console.error(e);
   }
@@ -1250,24 +1363,86 @@ render();
     appId: "1:360204018659:web:f7988f5ff44bfc3b9b36d6"
 };
 
-const app = initializeApp(firebaseConfig);
-const database = getDatabase(app);
-const firebaseDB = database;
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+  const listRef = ref(db, "shopping-list");
 
-window.firebaseDB = database;
-window.firebaseSet = set;
-window.firebaseRef = ref; 
+  let ready = false;               /* first snapshot received? */
+  let socketConnected = false;
+  let queued = window.__pendingShared || null;
+  let lastWritten = "";
+  let errorToastShown = false;
 
-console.log("Firebase connected", firebaseDB);
-
-onValue(ref(firebaseDB, "shopping-list"), (snapshot) => {
-  const data = snapshot.val();
-
-  if (data) {
-    state = data;
-    render();
+  function writeShared(shared){
+    const json = JSON.stringify(shared);
+    if(json === lastWritten) return;
+    lastWritten = json;
+    set(listRef, shared)
+      .then(() => { if(socketConnected) setSyncStatus("connected"); })
+      .catch((err) => {
+        console.error("Firebase sync write failed", err);
+        lastWritten = ""; /* allow the next change to retry */
+        setSyncStatus("error");
+      });
   }
-});    
+
+  /* Called by persist() in the main script whenever the shared list
+     (shops / saved products) changes on this phone. */
+  window.firebaseSaveShared = (shared) => {
+    if(!ready){ queued = shared; return; } /* never overwrite before first load */
+    writeShared(shared);
+  };
+
+  onValue(ref(db, ".info/connected"), (snap) => {
+    socketConnected = snap.val() === true;
+    setSyncStatus(socketConnected && ready ? "connected" : "connecting");
+  });
+
+  /* This listener is the automatic synchronisation: Firebase calls it
+     once with the current list, then again every time the other phone
+     changes anything. */
+  onValue(listRef, (snapshot) => {
+    const data = snapshot.val();
+    if(!ready){
+      ready = true;
+      if(data){
+        let incoming = normalizeShared(data);
+        if(queued){
+          incoming = mergeSharedStates(incoming, normalizeShared(queued));
+          applySharedState(incoming);
+          render();
+          writeShared(currentSharedState());
+        }else if(JSON.stringify(incoming) !== JSON.stringify(currentSharedState())){
+          applySharedState(incoming);
+          render();
+        }
+      }else{
+        /* Database is empty: this phone creates the shared list. */
+        writeShared(currentSharedState());
+      }
+      queued = null;
+      window.__pendingShared = null;
+      setSyncStatus(socketConnected ? "connected" : "connecting");
+      return;
+    }
+    if(data){
+      const incoming = normalizeShared(data);
+      if(JSON.stringify(incoming) !== JSON.stringify(currentSharedState())){
+        applySharedState(incoming);
+        render();
+      }
+    }else{
+      writeShared(currentSharedState()); /* node was deleted: restore it */
+    }
+    if(socketConnected) setSyncStatus("connected");
+  }, (err) => {
+    console.error("Firebase sync read failed", err);
+    setSyncStatus("error");
+    if(!errorToastShown){
+      errorToastShown = true;
+      toast("Firebase sync error — check the database rules");
+    }
+  });
 </script>
   
 </body>
