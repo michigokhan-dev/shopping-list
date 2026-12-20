@@ -260,6 +260,44 @@ details.group .inner{padding:0 12px 14px}
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .hidden{display:none!important}
+
+/* v2: accounts, family invite, bottom navbar */
+body.gate{padding-bottom:44px}
+body.gate .shops,body.gate .sync-status,body.gate .bottombar{display:none}
+.auth-wrap{max-width:500px;margin:26px auto 0}
+.auth-card{background:var(--surface);border-radius:22px;box-shadow:var(--shadow);padding:24px 20px}
+.auth-card h1{font-size:1.55rem;margin:0 0 6px;letter-spacing:-.02em}
+.auth-card .sub{color:var(--muted);line-height:1.55;margin:0 0 16px}
+.auth-tabs{display:flex;background:var(--surface2);border-radius:999px;padding:4px;margin-bottom:8px}
+.auth-tabs button{flex:1;border-radius:999px;padding:11px 8px;font-weight:800;color:var(--muted)}
+.auth-tabs button.on{background:var(--green);color:#fff}
+.field input[type=email],.field input[type=password]{
+  width:100%;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);
+  font-size:1.02rem;outline:none;min-height:52px;
+}
+.field input:focus{border-color:var(--green)}
+.linkbtn{color:var(--green-dark);font-weight:800;padding:10px 4px;text-decoration:underline}
+.formmsg{border-radius:14px;padding:12px 14px;line-height:1.5;font-weight:700;margin-top:14px;display:none}
+.formmsg.err{display:block;background:#fde8e4;color:#8c2415}
+.formmsg.ok{display:block;background:var(--green-soft);color:var(--green-dark)}
+@media(prefers-color-scheme:dark){.formmsg.err{background:#3a1710;color:#ffb59f}}
+.invite-notice{background:var(--amber-soft);border-radius:14px;padding:12px 14px;line-height:1.5;font-weight:700;margin-bottom:14px}
+.checkrow{display:flex;gap:11px;align-items:flex-start;background:var(--bg);border-radius:14px;padding:13px 14px;margin-top:14px;line-height:1.45;font-weight:700}
+.checkrow input{width:22px;height:22px;flex:0 0 auto;margin-top:1px;accent-color:var(--green)}
+.divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-weight:800;margin:22px 0 4px}
+.divider:before,.divider:after{content:"";height:1px;background:var(--line);flex:1}
+.memberrow{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
+.memberrow .who{flex:1;min-width:0}
+.memberrow .who b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.memberrow .who span{color:var(--muted);font-size:.84rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.memberrow .role{background:var(--green-soft);color:var(--green-dark);font-weight:800;font-size:.75rem;padding:4px 9px;border-radius:99px}
+.memberrow .del{width:40px;height:40px;border-radius:50%;background:var(--surface2);color:var(--red);font-weight:800}
+.invite-link{width:100%;padding:13px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);font-size:.92rem;min-height:52px}
+.bbtn .ic{font-size:1.35rem;line-height:1}
+.bbtn.camera{background:var(--amber-soft);color:var(--ink)}
+.bbtn.invite{background:var(--green);color:#fff;flex:1.25}
+.bbtn.fin{background:var(--surface2);color:var(--ink)}
+.account-line{color:var(--muted);line-height:1.5;margin-top:16px;word-break:break-word}
 </style>
 </head>
 <body>
@@ -466,6 +504,149 @@ id:{
   deleteSavedLbl:function(n){return "Hapus "+n+" dari produk tersimpan";},
   photoLbl:function(n){return "Foto "+n;}
 }};
+
+/* v2 strings: accounts, family invite, camera navbar */
+Object.assign(STR.en, {
+  readyHint:"Tap one and it goes on the list. Products you add with the camera appear here too, in alphabetical order.",
+  moreHint:function(n){return "No typing needed: tap and it goes on the "+n+" list.";},
+  helpShareT:"👨‍👩‍👧 Your family list",
+  helpShare:"Only people you invite can see this list. Tap Invite at the bottom and send the join link to your wife, husband or children. They create their own account, open the link, and then you all share the same list automatically.",
+  helpOff:"Open the list once before you go in. Inside, with no signal, you can still tick everything off on this phone. When internet is back, open the app again and it synchronises.",
+  finHint:"Bought items leave the list. Everyone in your family sees the refreshed list automatically.",
+  doneHint:"Your family can already see the refreshed list.",
+  ownT:"Add product with photo",
+  ownSheetHint:"Choose or take a photo, then write what it is underneath — for example Watermelon. It goes into Ready-made products in alphabetical order, and your family sees it too.",
+  prodPh:"For example: Watermelon, white cheese, sucuk…",
+  deleteSaved:"Delete this product",
+  deleteSavedQ:function(n){return "Delete \u201C"+n+"\u201D from Ready-made products? Items already on a list stay there.";},
+  deletedSaved:function(n){return n+" deleted from Ready-made products";},
+  deleteSavedLbl:function(n){return "Delete "+n+" from Ready-made products";},
+  inviteBtn:"Invite", cameraBtn:"Camera",
+  loadingT:"Shopping List", loadingSub:"Connecting… If this stays here, check your internet and open the page again.",
+  signInT:"Welcome back", signInSub:"Sign in with your email and password to see your family shopping list.",
+  createT:"Create account", createSub:"Create your own account. Then create your family list, or join your family's list with an invite link.",
+  forgotT:"Forgot password", forgotSub:"Write your email and we will send you a link to choose a new password.",
+  tabSignIn:"Sign in", tabCreate:"Create account",
+  yourName:"Your name", namePh:"For example: Gokhan",
+  email:"Email", emailPh:"you@example.com",
+  password:"Password", passwordPh:"At least 6 characters",
+  passwordAgain:"Password again",
+  signInGo:"Sign in", createGo:"Create account", forgotGo:"Send reset email",
+  forgotLink:"Forgot password?", backToSignIn:"Back to sign in",
+  invitedNotice:"You were invited to a family shopping list. Sign in or create an account, then you will join that list.",
+  resetSent:"If an account exists for that email, a password reset link is on its way. Check your inbox and spam folder.",
+  passMismatch:"The two passwords are not the same.",
+  passShort:"Password must be at least 6 characters.",
+  nameErr:"Write your name.",
+  emailErr:"Write a correct email address.",
+  authGeneric:"Something went wrong. Check your internet and try again.",
+  authInvalid:"Email or password is wrong.",
+  authExists:"An account with this email already exists. Sign in instead.",
+  authWeak:"Password is too weak. Use at least 6 characters.",
+  authTooMany:"Too many tries. Wait a little and try again.",
+  authNotEnabled:"Email/password sign-in is not switched on yet in Firebase Console (Authentication → Sign-in method → Email/Password).",
+  setupT:"Your family list",
+  setupSub:"Create a new family list, or join your family's list with the invite link they sent you.",
+  familyName:"Family list name", familyPh:"For example: Our family",
+  createFamilyGo:"Create family list",
+  importOld:"Bring the list already on this phone into my family list",
+  orJoin:"or join with an invite",
+  joinCode:"Invite link or code", joinPh:"Paste the invite link here",
+  joinGo:"Join family list",
+  joinErr:"That invite link does not work. Ask your family to send a new Invite link.",
+  joinExpired:"That invite link has expired or was replaced. Ask your family to send a new Invite link.",
+  joinConfirmT:function(n){return "Join \u201C"+n+"\u201D?";},
+  joinConfirmSub:function(n){return (n?n+" invited you. ":"")+"You will see the same shopping list and can add products to it.";},
+  joinYes:"Yes, join this list", notNow:"Not now",
+  alreadyMember:"You are already in this family list ✓",
+  inviteT:"Invite your family",
+  inviteSub:"Send this join link to your wife, husband or children. Only people with this link can join, and only members can see your list.",
+  inviteLinkLbl:"Join link",
+  shareInvite:"Share invite link", copyInvite:"Copy link", newInvite:"Make a new link",
+  newInviteQ:"Make a new invite link? The old link will stop working. People who already joined stay in the list.",
+  inviteCopied:"Invite link copied ✓",
+  membersT:"Family members", ownerLbl:"Owner", memberLbl:"Member", youLbl:"you",
+  removeMemberQ:function(n){return "Remove "+n+" from this family list? They will not see the list any more.";},
+  accountT:"Your account", signOut:"Sign out",
+  leaveFamily:"Leave this family list",
+  leaveQ:"Leave this family list? You will not see it any more. You can join again with a new invite link.",
+  deleteFamily:"Delete this family list",
+  deleteFamilyQ:"Delete this family list for everyone? The list and its products will be gone. This cannot be undone.",
+  ownerSwitch:"You own your current family list. Delete it first (Invite → Delete this family list), or sign in with another account to join this one.",
+  removedFromFamily:"You are no longer a member of that family list.",
+  welcomeFamily:function(n){return "Welcome to \u201C"+n+"\u201D ✓";}
+});
+Object.assign(STR.id, {
+  readyHint:"Ketuk satu produk, langsung masuk daftar. Produk yang kamu tambah lewat kamera juga muncul di sini, urut abjad.",
+  moreHint:function(n){return "Tidak perlu mengetik: ketuk, langsung masuk daftar "+n+".";},
+  helpShareT:"👨‍👩‍👧 Daftar keluarga kalian",
+  helpShare:"Hanya orang yang kamu undang yang bisa melihat daftar ini. Ketuk Undang di bawah dan kirim tautan gabungnya ke istri, suami, atau anak-anakmu. Mereka membuat akun sendiri, membuka tautannya, lalu kalian berbagi daftar yang sama secara otomatis.",
+  helpOff:"Buka daftarnya sekali sebelum masuk. Di dalam, walaupun tidak ada sinyal, semua tetap bisa dicentang di ponsel ini. Setelah internet kembali, buka lagi aplikasinya dan daftarnya tersinkron.",
+  finHint:"Barang yang sudah dibeli keluar dari daftar. Semua anggota keluarga otomatis melihat daftar yang sudah diperbarui.",
+  doneHint:"Keluargamu sudah bisa melihat daftar yang diperbarui.",
+  ownT:"Tambah produk dengan foto",
+  ownSheetHint:"Pilih atau ambil foto, lalu tulis namanya di bawah — misalnya Semangka. Produknya masuk ke Produk siap pakai urut abjad, dan keluargamu juga bisa melihatnya.",
+  prodPh:"Misalnya: Semangka, keju putih, sosis Turki…",
+  deleteSaved:"Hapus produk ini",
+  deleteSavedQ:function(n){return "Hapus \u201C"+n+"\u201D dari Produk siap pakai? Barang yang sudah di daftar tetap di sana.";},
+  deletedSaved:function(n){return n+" dihapus dari Produk siap pakai";},
+  deleteSavedLbl:function(n){return "Hapus "+n+" dari Produk siap pakai";},
+  inviteBtn:"Undang", cameraBtn:"Kamera",
+  loadingT:"Daftar Belanja", loadingSub:"Menghubungkan… Kalau tetap di sini, periksa internetmu dan buka lagi halamannya.",
+  signInT:"Selamat datang kembali", signInSub:"Masuk dengan email dan kata sandimu untuk melihat daftar belanja keluarga.",
+  createT:"Buat akun", createSub:"Buat akunmu sendiri. Lalu buat daftar keluargamu, atau gabung ke daftar keluarga dengan tautan undangan.",
+  forgotT:"Lupa kata sandi", forgotSub:"Tulis emailmu dan kami kirim tautan untuk membuat kata sandi baru.",
+  tabSignIn:"Masuk", tabCreate:"Buat akun",
+  yourName:"Namamu", namePh:"Misalnya: Gokhan",
+  email:"Email", emailPh:"kamu@contoh.com",
+  password:"Kata sandi", passwordPh:"Minimal 6 karakter",
+  passwordAgain:"Kata sandi lagi",
+  signInGo:"Masuk", createGo:"Buat akun", forgotGo:"Kirim email reset",
+  forgotLink:"Lupa kata sandi?", backToSignIn:"Kembali masuk",
+  invitedNotice:"Kamu diundang ke daftar belanja keluarga. Masuk atau buat akun, lalu kamu akan gabung ke daftar itu.",
+  resetSent:"Kalau ada akun dengan email itu, tautan reset kata sandi sedang dikirim. Periksa kotak masuk dan folder spam.",
+  passMismatch:"Kedua kata sandinya tidak sama.",
+  passShort:"Kata sandi minimal 6 karakter.",
+  nameErr:"Tulis namamu.",
+  emailErr:"Tulis alamat email yang benar.",
+  authGeneric:"Ada yang salah. Periksa internetmu dan coba lagi.",
+  authInvalid:"Email atau kata sandinya salah.",
+  authExists:"Sudah ada akun dengan email ini. Masuk saja.",
+  authWeak:"Kata sandinya terlalu lemah. Pakai minimal 6 karakter.",
+  authTooMany:"Terlalu banyak mencoba. Tunggu sebentar lalu coba lagi.",
+  authNotEnabled:"Masuk dengan email/kata sandi belum diaktifkan di Firebase Console (Authentication → Sign-in method → Email/Password).",
+  setupT:"Daftar keluargamu",
+  setupSub:"Buat daftar keluarga baru, atau gabung ke daftar keluargamu dengan tautan undangan yang mereka kirim.",
+  familyName:"Nama daftar keluarga", familyPh:"Misalnya: Keluarga kami",
+  createFamilyGo:"Buat daftar keluarga",
+  importOld:"Bawa daftar yang sudah ada di ponsel ini ke daftar keluargaku",
+  orJoin:"atau gabung dengan undangan",
+  joinCode:"Tautan atau kode undangan", joinPh:"Tempel tautan undangan di sini",
+  joinGo:"Gabung daftar keluarga",
+  joinErr:"Tautan undangan itu tidak bisa dipakai. Minta keluargamu mengirim tautan Undang yang baru.",
+  joinExpired:"Tautan undangan itu sudah kedaluwarsa atau sudah diganti. Minta keluargamu mengirim tautan Undang yang baru.",
+  joinConfirmT:function(n){return "Gabung ke \u201C"+n+"\u201D?";},
+  joinConfirmSub:function(n){return (n?n+" mengundangmu. ":"")+"Kamu akan melihat daftar belanja yang sama dan bisa menambahkan produk.";},
+  joinYes:"Ya, gabung daftar ini", notNow:"Nanti saja",
+  alreadyMember:"Kamu sudah ada di daftar keluarga ini ✓",
+  inviteT:"Undang keluargamu",
+  inviteSub:"Kirim tautan gabung ini ke istri, suami, atau anak-anakmu. Hanya orang yang punya tautan ini yang bisa gabung, dan hanya anggota yang bisa melihat daftar kalian.",
+  inviteLinkLbl:"Tautan gabung",
+  shareInvite:"Bagikan tautan undangan", copyInvite:"Salin tautan", newInvite:"Buat tautan baru",
+  newInviteQ:"Buat tautan undangan baru? Tautan lama tidak bisa dipakai lagi. Orang yang sudah gabung tetap ada di daftar.",
+  inviteCopied:"Tautan undangan tersalin ✓",
+  membersT:"Anggota keluarga", ownerLbl:"Pemilik", memberLbl:"Anggota", youLbl:"kamu",
+  removeMemberQ:function(n){return "Keluarkan "+n+" dari daftar keluarga ini? Mereka tidak bisa melihat daftarnya lagi.";},
+  accountT:"Akunmu", signOut:"Keluar",
+  leaveFamily:"Keluar dari daftar keluarga ini",
+  leaveQ:"Keluar dari daftar keluarga ini? Kamu tidak bisa melihatnya lagi. Kamu bisa gabung lagi dengan tautan undangan baru.",
+  deleteFamily:"Hapus daftar keluarga ini",
+  deleteFamilyQ:"Hapus daftar keluarga ini untuk semua orang? Daftar dan produknya akan hilang. Ini tidak bisa dibatalkan.",
+  ownerSwitch:"Kamu pemilik daftar keluargamu yang sekarang. Hapus dulu daftar itu (Undang → Hapus daftar keluarga ini), atau masuk dengan akun lain untuk gabung ke daftar ini.",
+  removedFromFamily:"Kamu sudah bukan anggota daftar keluarga itu.",
+  welcomeFamily:function(n){return "Selamat datang di \u201C"+n+"\u201D ✓";}
+});
+
 var SHOP_SUGGESTIONS = {
   en:["Aldi","Lidl","Sainsbury's","Asda","Morrisons","Waitrose","M&S","Co-op","Iceland","Turkish Market","Butcher","Greengrocer","Costco"],
   id:["Aldi","Lidl","Sainsbury's","Asda","Morrisons","Waitrose","M&S","Co-op","Iceland","Pasar Turki","Tukang daging","Toko sayur","Costco"]
@@ -480,7 +661,7 @@ var uidSeq = Date.now();
 function uid(){ return "u"+(++uidSeq); }
 function defaultState(){
   var tesco = {id:uid(), name:"Tesco", items:[]};
-  return {lang:"en", shops:[tesco], active:tesco.id, saved:[], who:"Gokhan"};
+  return {lang:"en", shops:[tesco], active:tesco.id, customProducts:[], who:"Gokhan"};
 }
 /* SYNC HELPERS START */
 /* Firebase Realtime Database drops empty arrays and null values, and can
@@ -517,11 +698,14 @@ function normalizeShared(data){
     };
   });
   if(!shops.length) shops = [{id:uid(), name:"Tesco", items:[]}];
-  var saved = toArray(data.saved).map(function(sv){
+  /* Custom products live in Ready-made products. Old versions called
+     this list "saved"; migrate it, dropping catalog entries that had
+     no photo of their own (they are already in Ready-made). */
+  var customProducts = toArray(data.customProducts || data.saved).map(function(sv){
     sv = sv || {};
     return {k: sv.k || null, n: sv.n || null, photo: sv.photo || null};
-  });
-  return {shops: shops, saved: saved};
+  }).filter(function(sv){ return sv.n || sv.photo; });
+  return {shops: shops, customProducts: customProducts};
 }
 /* Union merge, used only for a change made in the first moment before the
    first Firebase snapshot arrives: it must not wipe out what the other
@@ -541,20 +725,20 @@ function mergeSharedStates(server, local){
     });
     target.items = itemOrder.map(function(id){ return itemsByUid[id]; });
   });
-  var savedById = {}, savedOrder = [];
-  server.saved.concat(local.saved).forEach(function(sv){
+  var customById = {}, customOrder = [];
+  server.customProducts.concat(local.customProducts).forEach(function(sv){
     var id = refId(sv);
-    if(!savedById[id]) savedOrder.push(id);
-    savedById[id] = sv;
+    if(!customById[id]) customOrder.push(id);
+    customById[id] = sv;
   });
   return normalizeShared({
     shops: shopOrder.map(function(id){ return shopsById[id]; }),
-    saved: savedOrder.map(function(id){ return savedById[id]; })
+    customProducts: customOrder.map(function(id){ return customById[id]; })
   });
 }
 /* SYNC HELPERS END */
 function currentSharedState(){
-  return JSON.parse(JSON.stringify({shops: state.shops, saved: state.saved}));
+  return JSON.parse(JSON.stringify({shops: state.shops, customProducts: state.customProducts}));
 }
 var state = defaultState();
 try{
@@ -567,9 +751,11 @@ try{
         lang: parsed.lang === "id" ? "id" : "en",
         shops: shared0.shops,
         active: parsed.active,
-        saved: shared0.saved,
+        customProducts: shared0.customProducts,
         who: parsed.who || "Gokhan",
-        installDismissed: !!parsed.installDismissed
+        installDismissed: !!parsed.installDismissed,
+        _ownerUid: parsed._ownerUid || null,
+        _householdId: parsed._householdId || null
       };
       if(!state.shops.some(function(sh){ return sh.id === state.active; })){
         state.active = state.shops[0].id;
@@ -580,7 +766,7 @@ try{
 var lastSharedJSON = JSON.stringify(currentSharedState());
 function applySharedState(shared){
   state.shops = shared.shops;
-  state.saved = shared.saved;
+  state.customProducts = shared.customProducts;
   if(!state.shops.some(function(sh){ return sh.id === state.active; })){
     state.active = state.shops[0].id;
   }
@@ -641,12 +827,12 @@ function refOther(ref, lang){
   return "";
 }
 function refId(ref){ return ref.k ? "k:"+ref.k : "n:"+fold(ref.n); }
-function savedEntry(ref){
+function customEntry(ref){
   var id = refId(ref);
-  return state.saved.filter(function(s){ return refId(s)===id; })[0] || null;
+  return state.customProducts.filter(function(s){ return refId(s)===id; })[0] || null;
 }
 function refPhoto(ref){
-  var s = savedEntry(ref);
+  var s = customEntry(ref);
   if(s && s.photo) return s.photo;
   if(ref.k && BYKEY[ref.k] && BYKEY[ref.k].img) return "assets/products/"+ref.k+".jpg";
   return null;
@@ -656,15 +842,23 @@ function thumbHtml(ref, cls){
   if(ph) return '<img class="'+cls+'" src="'+esc(ph)+'" alt="" loading="lazy" />';
   return '<div class="'+cls+' initial" aria-hidden="true">'+esc((name||"?").charAt(0).toLocaleUpperCase())+'</div>';
 }
-function ensureSaved(ref){
-  if(!savedEntry(ref)) state.saved.push({k:ref.k||null, n:ref.n||null, photo:null});
+function ensureCustomProduct(ref, photo){
+  if(!ref.n && !photo) return null; /* catalog products need no entry */
+  var e = customEntry(ref);
+  if(!e){
+    e = {k:ref.k||null, n:ref.n||null, photo:photo||null};
+    state.customProducts.push(e);
+  }else if(photo){
+    e.photo = photo;
+  }
+  return e;
 }
 function addToList(ref, qty, silent){
   var s = shop(), id = refId(ref);
   var ex = s.items.filter(function(i){ return refId(i)===id; })[0];
   if(ex){ ex.q += (qty||1); ex.done = false; }
   else s.items.push({uid:uid(), k:ref.k||null, n:ref.n||null, q:qty||1, done:false});
-  ensureSaved(ref);
+  ensureCustomProduct(ref);
   persist(); render();
   if(!silent) toast(t().added(refName(ref,state.lang)));
 }
@@ -716,9 +910,8 @@ function cardHtml(ref, opts){
     + '<span class="cn">'+esc(name)+(other?'<span>'+esc(other)+'</span>':"")+'</span>'
     + '</button>';
   if(inItem) h += '<span class="badge">'+esc(t().inList(inItem.q))+'</span>';
-  if(opts.saved){
-    h += '<button type="button" class="del" data-act="del-saved" data-k="'+esc(ref.k||"")+'" data-n="'+esc(ref.n||"")+'" aria-label="'+esc(t().deleteSavedLbl(name))+'">✕</button>'
-       + '<button type="button" class="cam" data-act="photo" data-k="'+esc(ref.k||"")+'" data-n="'+esc(ref.n||"")+'" aria-label="'+esc(t().photoLbl(name))+'">📷</button>';
+  if(opts.custom){
+    h += '<button type="button" class="del" data-act="del-custom" data-n="'+esc(ref.n||"")+'" aria-label="'+esc(t().deleteSavedLbl(name))+'">✕</button>';
   }
   return h + '</div>';
 }
@@ -736,6 +929,8 @@ function isStandalone(){
       || window.navigator.standalone === true;
 }
 function render(){
+  if(!appReady){ renderGate(); return; }
+  document.body.classList.remove("gate");
   var prevScroll = window.scrollY || 0;
   var openGroups = Array.prototype.map.call(document.querySelectorAll("details.group"), function(d){ return d.open; });
   var L = state.lang, s = shop();
@@ -783,27 +978,23 @@ function render(){
      + '<input id="search" type="text" autocomplete="off" placeholder="'+esc(t().searchPh)+'" aria-label="'+esc(t().addProduct)+'" /></div>'
      + '<div id="results"></div></section>';
 
-  h += '<section><h2>'+esc(t().saved)+'</h2>';
-  if(state.saved.length){
-    h += '<p class="hint">'+esc(t().savedHint(s.name))+'</p><div class="grid">'
-       + state.saved.map(function(sv){ return cardHtml(sv,{saved:true}); }).join("") + '</div>';
-  }else{
-    h += '<p class="hint">'+esc(t().savedEmpty)+'</p>';
-  }
-  h += '</section>';
-
-  var ready = PRODUCTS.filter(function(p){ return p.g===0 && !savedEntry({k:p.k}); });
-  if(ready.length){
-    h += '<section><h2>'+esc(t().ready)+'</h2><p class="hint">'+esc(t().readyHint)+'</p><div class="grid">'
-       + ready.map(function(p){ return cardHtml({k:p.k}); }).join("") + '</div></section>';
-  }
-
-  h += '<section><button type="button" class="bigbtn" data-act="own"><span class="ic" aria-hidden="true">📷</span>'
-     + '<span><b>'+esc(t().ownBtn)+'</b><span>'+esc(t().ownHint)+'</span></span></button></section>';
+  /* Ready-made products: catalog photo products + this family's own
+     camera products, all together in alphabetical order. */
+  var readyRefs = PRODUCTS.filter(function(p){ return p.g===0; })
+      .map(function(p){ return {k:p.k}; })
+      .concat(state.customProducts.filter(function(cp){ return cp.n; })
+        .map(function(cp){ return {n:cp.n}; }));
+  readyRefs.sort(function(a,b){
+    return refName(a,L).localeCompare(refName(b,L), L==="id" ? "id" : "en", {sensitivity:"base"});
+  });
+  h += '<section><h2>'+esc(t().ready)+'</h2><p class="hint">'+esc(t().readyHint)+'</p><div class="grid">'
+     + readyRefs.map(function(r){ return cardHtml(r,{custom:!!r.n}); }).join("") + '</div></section>';
 
   h += '<section><h2>'+esc(t().more)+'</h2><p class="hint">'+esc(t().moreHint(s.name))+'</p>';
   for(var g=1; g<GROUPS.length; g++){
-    var items = PRODUCTS.filter(function(p){ return p.g===g; });
+    var items = PRODUCTS.filter(function(p){ return p.g===g; }).slice().sort(function(a,b){
+      return a[L].localeCompare(b[L], L==="id" ? "id" : "en", {sensitivity:"base"});
+    });
     h += '<details class="group"><summary>'+esc(GROUPS[g][L])+'<span class="cnt">'+items.length+' ▾</span></summary>'
        + '<div class="inner"><div class="chips">'+items.map(chipHtml).join("")+'</div></div></details>';
   }
@@ -819,10 +1010,11 @@ function render(){
   Array.prototype.forEach.call(document.querySelectorAll("details.group"), function(d,i){ if(openGroups[i]) d.open = true; });
   if(prevScroll) window.scrollTo(0, prevScroll);
 
+  /* Bottom navbar: Camera | Invite (middle) | Finished */
   document.getElementById("bottomRow").innerHTML =
-      '<button type="button" class="bbtn paste" data-act="paste">📋 '+esc(t().pasteBtn)+'<small>'+esc(t().pasteSub)+'</small></button>'
-    + '<button type="button" class="bbtn wa" data-act="send">💬 '+esc(t().waBtn)+'<small>'+esc(t().waSub)+'</small></button>'
-    + '<button type="button" class="bbtn fin" data-act="finish">'+esc(t().finBtn)+'<small>'+esc(t().finSub)+'</small></button>';
+      '<button type="button" class="bbtn camera" data-act="camera"><span class="ic" aria-hidden="true">📷</span>'+esc(t().cameraBtn)+'</button>'
+    + '<button type="button" class="bbtn invite" data-act="invite"><span class="ic" aria-hidden="true">👥</span>'+esc(t().inviteBtn)+'</button>'
+    + '<button type="button" class="bbtn fin" data-act="finish"><span class="ic" aria-hidden="true">✓</span>'+esc(t().finBtn)+'</button>';
 
   var search = document.getElementById("search");
   search.addEventListener("input", function(){ renderResults(search.value); });
@@ -854,19 +1046,28 @@ function renderResults(qRaw){
       else if(n.indexOf(q)>-1) score = Math.max(score,60);
     });
     if(score<0 && hay.indexOf(q)>-1) score = 40;
-    if(score>=0) scored.push({p:p,score:score});
+    if(score>=0) scored.push({ref:{k:p.k}, score:score});
   });
-  scored.sort(function(a,b){ return b.score-a.score; });
+  state.customProducts.filter(function(cp){ return cp.n; }).forEach(function(cp){
+    var n = fold(cp.n), score = -1;
+    if(n===q) score = 100;
+    else if(n.indexOf(q)===0) score = 80;
+    else if(n.indexOf(q)>-1) score = 60;
+    if(score>=0) scored.push({ref:{n:cp.n}, score:score});
+  });
   var L = state.lang;
+  scored.sort(function(a,b){
+    return b.score-a.score || refName(a.ref,L).localeCompare(refName(b.ref,L), L==="id" ? "id" : "en", {sensitivity:"base"});
+  });
   var h = scored.slice(0,8).map(function(r){
-    var p = r.p, other = p[L==="en"?"id":"en"];
-    var ph = refPhoto({k:p.k});
-    return '<button type="button" class="result" data-act="add" data-k="'+p.k+'" data-n="" aria-label="'+esc(t().addToList(p[L]))+'">'
-      + (ph?'<img src="'+esc(ph)+'" alt="" />':'<span class="initial" aria-hidden="true">'+esc(p[L].charAt(0).toLocaleUpperCase())+'</span>')
-      + '<span class="rn"><b>'+esc(p[L])+'</b>'+(other!==p[L]?'<span>'+esc(other)+'</span>':"")+'</span>'
+    var name = refName(r.ref,L), other = refOther(r.ref,L), ph = refPhoto(r.ref);
+    return '<button type="button" class="result" data-act="add" data-k="'+esc(r.ref.k||"")+'" data-n="'+esc(r.ref.n||"")+'" aria-label="'+esc(t().addToList(name))+'">'
+      + (ph?'<img src="'+esc(ph)+'" alt="" />':'<span class="initial" aria-hidden="true">'+esc(name.charAt(0).toLocaleUpperCase())+'</span>')
+      + '<span class="rn"><b>'+esc(name)+'</b>'+(other?'<span>'+esc(other)+'</span>':"")+'</span>'
       + '<span class="plus" aria-hidden="true">+</span></button>';
   }).join("");
-  var exact = matchCatalogExact(qRaw.trim());
+  var exact = matchCatalogExact(qRaw.trim())
+    || state.customProducts.filter(function(cp){ return cp.n && fold(cp.n)===q; })[0];
   if(!exact){
     h += '<button type="button" class="result custom" data-act="add" data-k="" data-n="'+esc(qRaw.trim())+'">'
       + '<span class="initial" aria-hidden="true">✎</span>'
@@ -980,8 +1181,8 @@ function handleFile(input){
 document.getElementById("fileCam").addEventListener("change", function(){ handleFile(this); });
 document.getElementById("fileGal").addEventListener("change", function(){ handleFile(this); });
 
-function ownProductSheet(){
-  var photo = null, alsoAdd = true;
+function ownProductSheet(initialPhoto){
+  var photo = initialPhoto || null, alsoAdd = true;
   function draw(){
     var s = shop();
     openSheet('<h3>'+esc(t().ownT)+'</h3><p class="hint">'+esc(t().ownSheetHint)+'</p>'
@@ -1014,8 +1215,7 @@ function ownProductSheet(){
       if(!name){ err.textContent=t().prodErr; err.style.display="block"; return; }
       var m = matchCatalogExact(name);
       var ref = m ? {k:m.k} : {n:name};
-      ensureSaved(ref);
-      if(photo) savedEntry(ref).photo = photo;
+      ensureCustomProduct(ref, photo);
       persist(); closeSheet();
       if(alsoAdd) addToList(ref); else { render(); toast(t().added(refName(ref,state.lang))); }
     });
@@ -1023,51 +1223,15 @@ function ownProductSheet(){
   draw();
 }
 
-function photoSheet(ref){
-  var entry = savedEntry(ref);
-  if(!entry){ ensureSaved(ref); entry = savedEntry(ref); }
-  var name = refName(ref,state.lang);
-  var ph = refPhoto(ref);
-  openSheet('<h3>'+esc(t().photoT(name))+'</h3><p class="hint">'+esc(t().photoHint)+'</p>'
-    + (ph ? '<img class="photo-prev" src="'+esc(ph)+'" alt="" />'
-          : '<div class="photo-empty" aria-hidden="true">📷<span>'+esc(t().noPhoto)+'</span></div>')
-    + '<div class="twocol"><button type="button" id="phCam">'+esc(t().takePhoto)+'</button>'
-    + '<button type="button" id="phGal">'+esc(t().choosePhoto)+'</button></div>'
-    + (entry.photo ? '<button type="button" class="secondary" id="phRemove">'+esc(t().removePhoto)+'</button>' : "")
-    + '<button type="button" class="danger" id="phDelete">'+esc(t().deleteSaved)+'</button>');
-  function setPhoto(data){
-    entry.photo = data; persist(); closeSheet(); render(); toast(t().added(name));
-  }
-  document.getElementById("phCam").addEventListener("click", function(){ pickPhoto("cam", setPhoto); });
-  document.getElementById("phGal").addEventListener("click", function(){ pickPhoto("gal", setPhoto); });
-  var rm = document.getElementById("phRemove");
-  if(rm) rm.addEventListener("click", function(){ entry.photo=null; persist(); closeSheet(); render(); });
-  document.getElementById("phDelete").addEventListener("click", function(){
-    confirmSheet(t().deleteSavedQ(name), t().del, function(){ deleteSaved(ref); });
-  });
-}
-function deleteSaved(ref){
+function deleteCustomProduct(ref){
   var id = refId(ref), name = refName(ref,state.lang);
-  state.saved = state.saved.filter(function(s){ return refId(s)!==id; });
+  state.customProducts = state.customProducts.filter(function(s){ return refId(s)!==id; });
   persist(); render(); toast(t().deletedSaved(name));
 }
 
-/* ---------- WhatsApp transfer ---------- */
-function listMessage(s){
-  var lines = ["🛒 "+s.name+" — shopping list / daftar belanja"];
-  s.items.filter(function(i){ return !i.done; }).forEach(function(i){
-    var en = refName(i,"en"), idn = refName(i,"id");
-    var label = en===idn ? en : en+" / "+idn;
-    lines.push("• "+label+(i.q>1?" ×"+i.q:""));
-  });
-  lines.push("");
-  lines.push("📋 Copy this message, open the shopping list app, tap “Paste list” and paste.");
-  lines.push("📋 Salin pesan ini, buka aplikasi daftar belanja, ketuk “Tempel daftar” lalu tempel.");
-  return lines.join("\n");
-}
-function waLink(msg){ return "https://api.whatsapp.com/send?text="+encodeURIComponent(msg); }
-function copyText(msg, btn){
-  function done(){ if(btn) btn.textContent = t().copied; toast(t().copied); }
+/* ---------- copy helper (invite link) ---------- */
+function copyText(msg, btn, doneText){
+  function done(){ if(btn) btn.textContent = doneText || t().copied; toast(doneText || t().copied); }
   if(navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(msg).then(done, function(){ fallback(); });
   }else fallback();
@@ -1078,126 +1242,6 @@ function copyText(msg, btn){
     try{ document.execCommand("copy"); done(); }catch(e){}
     document.body.removeChild(ta);
   }
-}
-
-/* WhatsApp buttons. This page often runs inside another app's web view /
-   a sandboxed frame, where new-tab links are silently swallowed
-   (tap = nothing happens). A plain top-level link is allowed through
-   on a user tap, so WhatsApp actually opens. The Share and Copy buttons
-   are visible fallbacks: every tap does something the user can see. */
-function waButtonsHtml(msg, prefix){
-  return '<a class="primary wa" id="'+prefix+'Wa" style="display:block;text-align:center;text-decoration:none" target="_top" rel="noopener" href="'+esc(waLink(msg))+'">💬 '+esc(t().waOpen)+'</a>'
-    + '<button type="button" class="secondary" id="'+prefix+'Share">'+esc(t().shareMsg)+'</button>'
-    + '<button type="button" class="secondary" id="'+prefix+'Copy">'+esc(t().copyMsg)+'</button>'
-    + '<p class="hint hidden" id="'+prefix+'Note" style="margin-top:12px">'+esc(t().waFallback)+'</p>';
-}
-function wireWaButtons(msg, prefix){
-  var link = document.getElementById(prefix+"Wa");
-  var note = document.getElementById(prefix+"Note");
-  if(link) link.addEventListener("click", function(){
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      try{ navigator.clipboard.writeText(msg); }catch(e){}
-    }
-    toast(t().waOpening);
-    var left = false;
-    function onHide(){ left = true; }
-    document.addEventListener("visibilitychange", onHide);
-    setTimeout(function(){
-      document.removeEventListener("visibilitychange", onHide);
-      if(!left && document.visibilityState !== "hidden" && note){
-        note.classList.remove("hidden");
-        toast(t().waFallback);
-      }
-    }, 1800);
-  });
-  var shareBtn = document.getElementById(prefix+"Share");
-  if(shareBtn) shareBtn.addEventListener("click", function(){
-    if(navigator.share){
-      navigator.share({text:msg}).then(function(){}, function(err){
-        if(err && err.name === "AbortError") return;
-        copyText(msg, null);
-        if(note) note.classList.remove("hidden");
-      });
-    }else{
-      copyText(msg, null);
-      if(note) note.classList.remove("hidden");
-    }
-  });
-  var copyBtn = document.getElementById(prefix+"Copy");
-  if(copyBtn) copyBtn.addEventListener("click", function(){ copyText(msg, this); });
-}
-function sendSheet(){
-  var s = shop();
-  var openItems = s.items.filter(function(i){ return !i.done; });
-  if(!openItems.length){
-    openSheet('<h3>'+esc(t().sendT(s.name))+'</h3><p class="hint">'+esc(t().sendEmpty)+'</p>'
-      + '<button type="button" class="secondary" data-act="close">'+esc(t().ok)+'</button>');
-    return;
-  }
-  var msg = listMessage(s);
-  var checked = s.items.length - openItems.length;
-  openSheet('<h3>'+esc(t().sendT(s.name))+'</h3><p class="hint">'+esc(t().sendHint)+'</p>'
-    + (checked?'<p class="hint">'+esc(t().sendChecked(checked))+'</p>':"")
-    + '<div class="msgpreview">'+esc(msg)+'</div>'
-    + waButtonsHtml(msg, "send"));
-  wireWaButtons(msg, "send");
-}
-
-function parsePasted(text){
-  var lines = String(text||"").split(/\r?\n/);
-  var shopName = null, items = [];
-  lines.forEach(function(raw){
-    var line = raw.trim();
-    if(!line) return;
-    var head = line.match(/^🛒\s*(.+?)\s*[—-]\s*(shopping list|daftar belanja)/i);
-    if(head){ shopName = head[1].trim(); return; }
-    if(line.indexOf("📋")===0 || line.indexOf("🛒")===0 || line.indexOf("✅")===0) return;
-    var isBullet = /^[•\-*·]/.test(line);
-    var body = line.replace(/^[•\-*·]\s*/,"").trim();
-    if(!body) return;
-    if(!isBullet && /^(copy this|salin pesan|shopping list|daftar belanja)/i.test(body)) return;
-    var qty = 1;
-    var qm = body.match(/[×x]\s*(\d+)\s*$/i);
-    if(qm){ qty = Math.max(1, parseInt(qm[1],10)||1); body = body.slice(0,qm.index).trim(); }
-    var first = body.split("/")[0].trim();
-    if(!first) return;
-    var m = matchCatalogExact(first) || matchCatalogExact(body);
-    if(m) items.push({ref:{k:m.k}, q:qty});
-    else if(isBullet || items.length || shopName) items.push({ref:{n:first}, q:qty});
-    else items.push({ref:{n:first}, q:qty});
-  });
-  return {shopName:shopName, items:items};
-}
-function pasteSheet(){
-  openSheet('<h3>'+esc(t().pasteT)+'</h3><p class="hint">'+esc(t().pasteHint)+'</p>'
-    + '<div class="field"><textarea id="pasteIn" placeholder="'+esc(t().pastePh)+'" aria-label="'+esc(t().pasteT)+'"></textarea></div>'
-    + '<div class="err" id="pasteErr"></div>'
-    + '<button type="button" class="primary" id="pasteGo">'+esc(t().pasteGo)+'</button>');
-  document.getElementById("pasteGo").addEventListener("click", function(){
-    var parsed = parsePasted(document.getElementById("pasteIn").value);
-    var err = document.getElementById("pasteErr");
-    if(!parsed.items.length){ err.textContent=t().pasteErr; err.style.display="block"; return; }
-    var target = shop();
-    if(parsed.shopName){
-      target = state.shops.filter(function(s){ return fold(s.name)===fold(parsed.shopName); })[0];
-      if(!target){
-        target = {id:uid(), name:parsed.shopName, items:[]};
-        state.shops.push(target);
-      }
-      state.active = target.id;
-    }
-    parsed.items.forEach(function(it){
-      var id = refId(it.ref);
-      var ex = target.items.filter(function(i){ return refId(i)===id; })[0];
-      if(ex){ ex.q += it.q; ex.done = false; }
-      else target.items.push({uid:uid(), k:it.ref.k||null, n:it.ref.n||null, q:it.q, done:false});
-      ensureSaved(it.ref);
-    });
-    persist(); closeSheet(); render();
-    window.scrollTo({top:0,behavior:"smooth"});
-    toast(t().pasteDone(parsed.items.length, target.name));
-  });
-  setTimeout(function(){ var i=document.getElementById("pasteIn"); if(i) i.focus(); }, 60);
 }
 
 /* ---------- finished ---------- */
@@ -1219,34 +1263,14 @@ function finishSheet(){
             + '<button type="button" class="switchrow" id="finKeep" aria-pressed="'+keep+'"><span class="txt">'+esc(t().keepMissing)+'</span>'
             + '<span class="switch'+(keep?" on":"")+'"><i></i></span></button>'
           : "")
-      + '<div class="field"><label for="finWho">'+esc(t().whoQ)+'</label>'
-      + '<input type="text" id="finWho" value="'+esc(state.who||"Gokhan")+'" autocomplete="off" /></div>'
       + '<p class="hint" style="margin-top:12px">'+esc(t().finHint)+'</p>'
       + '<button type="button" class="primary" id="finGo">'+esc(t().finGo)+'</button>');
     var keepBtn = document.getElementById("finKeep");
-    if(keepBtn) keepBtn.addEventListener("click", function(){
-      keep = !keep;
-      var who = document.getElementById("finWho").value;
-      draw(); document.getElementById("finWho").value = who;
-    });
+    if(keepBtn) keepBtn.addEventListener("click", function(){ keep = !keep; draw(); });
     document.getElementById("finGo").addEventListener("click", function(){
-      var who = document.getElementById("finWho").value.trim() || "Gokhan";
-      state.who = who;
-      var total = s.items.length, got = bought.length;
-      var missingNames = missing.map(function(i){
-        var en = refName(i,"en"), idn = refName(i,"id");
-        return en===idn ? en : en+" / "+idn;
-      });
       s.items = keep ? missing.map(function(i){ i.done=false; return i; }) : [];
-      persist(); render();
-      var msg = "✅ "+who+" got the shopping — "+s.name+" ("+got+"/"+total+")\n"
-              + "✅ "+who+" sudah belanja — "+s.name+" ("+got+"/"+total+")";
-      if(missingNames.length) msg += "\nNot got / Tidak dapat: "+missingNames.join(", ");
-      openSheet('<h3>'+esc(t().doneT)+'</h3><p class="hint">'+esc(t().doneHint)+'</p>'
-        + '<div class="msgpreview">'+esc(msg)+'</div>'
-        + waButtonsHtml(msg, "done")
-        + '<button type="button" class="secondary" data-act="close">'+esc(t().ok)+'</button>');
-      wireWaButtons(msg, "done");
+      persist(); closeSheet(); render();
+      toast(t().doneT);
       window.scrollTo({top:0,behavior:"smooth"});
     });
   }
@@ -1279,6 +1303,420 @@ function installSheet(){
   openSheet(h);
 }
 
+
+/* ---------- accounts, family gate, invite ----------
+   The list itself is only shown after sign-in AND after the user is a
+   member of a family (household). Firebase rules enforce the same on
+   the server: a family list can only be read/written by its members. */
+var appReady = false;
+var currentUser = null;
+var householdMeta = null;
+var gateScreen = {type:"loading"};
+var authMode = "signin";
+var pendingJoinCode = null;
+try{
+  var joinParam = new URLSearchParams(window.location.search).get("join");
+  if(joinParam){
+    pendingJoinCode = joinParam.trim();
+    window.localStorage.setItem("sl-pending-join", pendingJoinCode);
+  }else{
+    pendingJoinCode = window.localStorage.getItem("sl-pending-join") || null;
+  }
+}catch(e){}
+function clearPendingJoin(){
+  pendingJoinCode = null;
+  try{
+    window.localStorage.removeItem("sl-pending-join");
+    var url = new URL(window.location.href);
+    if(url.searchParams.has("join")){
+      url.searchParams.delete("join");
+      window.history.replaceState(null, "", url.toString());
+    }
+  }catch(e){}
+}
+function parseJoinCode(text){
+  text = String(text||"").trim();
+  if(!text) return null;
+  var m = text.match(/[?&]join=([A-Za-z0-9_-]+)/);
+  if(m) return m[1];
+  if(/^[A-Za-z0-9_-]{12,64}$/.test(text)) return text;
+  return null;
+}
+function inviteLinkFor(code){
+  var base = window.location.origin && window.location.origin !== "null"
+    ? window.location.origin + window.location.pathname
+    : window.location.href.split(/[?#]/)[0];
+  return base + "?join=" + code;
+}
+function authErrorText(err){
+  var code = err && err.code ? err.code : "";
+  if(code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") return t().authInvalid;
+  if(code === "auth/email-already-in-use") return t().authExists;
+  if(code === "auth/weak-password") return t().authWeak;
+  if(code === "auth/invalid-email") return t().emailErr;
+  if(code === "auth/too-many-requests") return t().authTooMany;
+  if(code === "auth/operation-not-allowed") return t().authNotEnabled;
+  if(code === "invite/invalid") return t().joinErr;
+  if(code === "invite/expired") return t().joinExpired;
+  return t().authGeneric;
+}
+function setGate(type, data){
+  gateScreen = {type:type, data:data || null};
+  appReady = false;
+  renderGate();
+}
+function gateChrome(){
+  document.body.classList.add("gate");
+  document.documentElement.lang = state.lang === "id" ? "id" : "en";
+  document.getElementById("brandName").textContent = t().brand;
+  document.getElementById("langEn").className = state.lang==="en" ? "on" : "";
+  document.getElementById("langId").className = state.lang==="id" ? "on" : "";
+  document.getElementById("shopTabs").innerHTML = "";
+  document.getElementById("bottomRow").innerHTML = "";
+}
+function preserveInputs(ids){
+  var vals = {};
+  ids.forEach(function(id){
+    var el = document.getElementById(id);
+    if(el) vals[id] = el.value;
+  });
+  return vals;
+}
+function restoreInputs(vals){
+  Object.keys(vals).forEach(function(id){
+    var el = document.getElementById(id);
+    if(el) el.value = vals[id];
+  });
+}
+function renderGate(){
+  if(appReady) return;
+  gateChrome();
+  var app = document.getElementById("app");
+  if(gateScreen.type === "loading"){
+    app.innerHTML = '<div class="auth-wrap"><div class="auth-card"><h1>'+esc(t().loadingT)+'</h1>'
+      + '<p class="sub">'+esc(t().loadingSub)+'</p></div></div>';
+    return;
+  }
+  if(gateScreen.type === "auth"){ renderAuth(app); return; }
+  if(gateScreen.type === "setup"){ renderSetup(app); return; }
+  if(gateScreen.type === "join"){ renderJoin(app, gateScreen.data || {}); return; }
+}
+function renderAuth(app){
+  var vals = preserveInputs(["authName","authEmail","authPass","authPass2"]);
+  var mode = authMode;
+  var title = mode==="create" ? t().createT : mode==="forgot" ? t().forgotT : t().signInT;
+  var sub = mode==="create" ? t().createSub : mode==="forgot" ? t().forgotSub : t().signInSub;
+  var h = '<div class="auth-wrap"><div class="auth-card"><h1>'+esc(title)+'</h1><p class="sub">'+esc(sub)+'</p>';
+  if(pendingJoinCode) h += '<div class="invite-notice">👥 '+esc(t().invitedNotice)+'</div>';
+  if(mode !== "forgot"){
+    h += '<div class="auth-tabs" role="tablist">'
+      + '<button type="button" data-authmode="signin" class="'+(mode==="signin"?"on":"")+'">'+esc(t().tabSignIn)+'</button>'
+      + '<button type="button" data-authmode="create" class="'+(mode==="create"?"on":"")+'">'+esc(t().tabCreate)+'</button></div>';
+  }
+  h += '<form id="authForm" novalidate>';
+  if(mode === "create"){
+    h += '<div class="field"><label for="authName">'+esc(t().yourName)+'</label>'
+      + '<input type="text" id="authName" placeholder="'+esc(t().namePh)+'" autocomplete="name" /></div>';
+  }
+  h += '<div class="field"><label for="authEmail">'+esc(t().email)+'</label>'
+    + '<input type="email" id="authEmail" placeholder="'+esc(t().emailPh)+'" autocomplete="email" inputmode="email" /></div>';
+  if(mode !== "forgot"){
+    h += '<div class="field"><label for="authPass">'+esc(t().password)+'</label>'
+      + '<input type="password" id="authPass" placeholder="'+esc(t().passwordPh)+'" autocomplete="'+(mode==="create"?"new-password":"current-password")+'" /></div>';
+  }
+  if(mode === "create"){
+    h += '<div class="field"><label for="authPass2">'+esc(t().passwordAgain)+'</label>'
+      + '<input type="password" id="authPass2" autocomplete="new-password" /></div>';
+  }
+  h += '<div class="formmsg" id="authMsg" role="alert"></div>'
+    + '<button type="submit" class="primary" id="authGo">'
+    + esc(mode==="create" ? t().createGo : mode==="forgot" ? t().forgotGo : t().signInGo) + '</button></form>';
+  if(mode === "signin"){
+    h += '<button type="button" class="linkbtn" id="authForgot">'+esc(t().forgotLink)+'</button>';
+  }else if(mode === "forgot"){
+    h += '<button type="button" class="linkbtn" id="authBack">'+esc(t().backToSignIn)+'</button>';
+  }
+  h += '</div></div>';
+  app.innerHTML = h;
+  restoreInputs(vals);
+  app.querySelectorAll("[data-authmode]").forEach(function(b){
+    b.addEventListener("click", function(){ authMode = b.getAttribute("data-authmode"); renderGate(); });
+  });
+  var forgot = document.getElementById("authForgot");
+  if(forgot) forgot.addEventListener("click", function(){ authMode = "forgot"; renderGate(); });
+  var back = document.getElementById("authBack");
+  if(back) back.addEventListener("click", function(){ authMode = "signin"; renderGate(); });
+  document.getElementById("authForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var msg = document.getElementById("authMsg");
+    var go = document.getElementById("authGo");
+    function show(text, ok){
+      msg.textContent = text;
+      msg.className = "formmsg " + (ok ? "ok" : "err");
+    }
+    var email = document.getElementById("authEmail").value.trim();
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ show(t().emailErr); return; }
+    if(!window.fbAuth){ show(t().authGeneric); return; }
+    go.disabled = true;
+    var done = function(){ go.disabled = false; };
+    if(mode === "forgot"){
+      window.fbAuth.resetPassword(email).then(function(){
+        done(); show(t().resetSent, true);
+      }, function(err){ done(); show(authErrorText(err)); });
+      return;
+    }
+    var pass = document.getElementById("authPass").value;
+    if(pass.length < 6){ done(); show(t().passShort); return; }
+    if(mode === "create"){
+      var name = document.getElementById("authName").value.trim();
+      var pass2 = document.getElementById("authPass2").value;
+      if(!name){ done(); show(t().nameErr); return; }
+      if(pass !== pass2){ done(); show(t().passMismatch); return; }
+      window.fbAuth.signUp(name, email, pass).then(done, function(err){ done(); show(authErrorText(err)); });
+    }else{
+      window.fbAuth.signIn(email, pass).then(done, function(err){ done(); show(authErrorText(err)); });
+    }
+  });
+}
+function legacyImportAvailable(){
+  if(state._ownerUid) return false; /* list on this phone belongs to an account */
+  var items = state.shops.reduce(function(n,sh){ return n + sh.items.length; }, 0);
+  return items > 0 || state.customProducts.length > 0;
+}
+function renderSetup(app){
+  var vals = preserveInputs(["familyName","joinCodeIn"]);
+  var canImport = legacyImportAvailable();
+  var h = '<div class="auth-wrap"><div class="auth-card"><h1>'+esc(t().setupT)+'</h1>'
+    + '<p class="sub">'+esc(t().setupSub)+'</p>'
+    + '<form id="createFamilyForm" novalidate>'
+    + '<div class="field"><label for="familyName">'+esc(t().familyName)+'</label>'
+    + '<input type="text" id="familyName" placeholder="'+esc(t().familyPh)+'" autocomplete="off" /></div>';
+  if(canImport){
+    h += '<label class="checkrow"><input type="checkbox" id="importOld" checked /><span>'+esc(t().importOld)+'</span></label>';
+  }
+  h += '<div class="formmsg" id="setupMsg" role="alert"></div>'
+    + '<button type="submit" class="primary" id="createFamilyGo">'+esc(t().createFamilyGo)+'</button></form>'
+    + '<div class="divider">'+esc(t().orJoin)+'</div>'
+    + '<form id="joinForm" novalidate>'
+    + '<div class="field"><label for="joinCodeIn">'+esc(t().joinCode)+'</label>'
+    + '<input type="text" id="joinCodeIn" placeholder="'+esc(t().joinPh)+'" autocomplete="off" /></div>'
+    + '<button type="submit" class="secondary">'+esc(t().joinGo)+'</button></form>';
+  if(currentUser){
+    h += '<p class="account-line">'+esc(t().accountT)+': <b>'+esc(currentUser.email || "")+'</b><br />'
+      + '<button type="button" class="linkbtn" id="setupSignOut">'+esc(t().signOut)+'</button></p>';
+  }
+  h += '</div></div>';
+  app.innerHTML = h;
+  restoreInputs(vals);
+  function show(text){
+    var msg = document.getElementById("setupMsg");
+    msg.textContent = text; msg.className = "formmsg err";
+  }
+  document.getElementById("createFamilyForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var name = document.getElementById("familyName").value.trim() || t().familyPh.replace(/^[^:]+:\s*/,"");
+    var imp = document.getElementById("importOld");
+    var data = (canImport && imp && imp.checked)
+      ? currentSharedState()
+      : normalizeShared({});
+    var go = document.getElementById("createFamilyGo");
+    go.disabled = true;
+    window.fbAuth.createHousehold(name, data).then(function(){
+      clearPendingJoin();
+    }, function(err){ go.disabled = false; show(authErrorText(err)); });
+  });
+  document.getElementById("joinForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var code = parseJoinCode(document.getElementById("joinCodeIn").value);
+    if(!code){ show(t().joinErr); return; }
+    pendingJoinCode = code;
+    try{ window.localStorage.setItem("sl-pending-join", code); }catch(e){}
+    window.fbAuth.refresh();
+  });
+  var so = document.getElementById("setupSignOut");
+  if(so) so.addEventListener("click", function(){ window.fbAuth.signOut(); });
+}
+function renderJoin(app, invite){
+  var h = '<div class="auth-wrap"><div class="auth-card"><h1>'+esc(t().joinConfirmT(invite.householdName || ""))+'</h1>'
+    + '<p class="sub">'+esc(t().joinConfirmSub(invite.createdByName || ""))+'</p>'
+    + '<div class="formmsg" id="joinMsg" role="alert"></div>'
+    + '<button type="button" class="primary" id="joinYes">'+esc(t().joinYes)+'</button>'
+    + '<button type="button" class="secondary" id="joinNo">'+esc(t().notNow)+'</button>'
+    + '</div></div>';
+  app.innerHTML = h;
+  document.getElementById("joinYes").addEventListener("click", function(){
+    var btn = this; btn.disabled = true;
+    window.fbAuth.joinHousehold(pendingJoinCode).then(function(){
+      toast(t().welcomeFamily(invite.householdName || ""));
+    }, function(err){
+      btn.disabled = false;
+      var msg = document.getElementById("joinMsg");
+      msg.textContent = authErrorText(err); msg.className = "formmsg err";
+    });
+  });
+  document.getElementById("joinNo").addEventListener("click", function(){
+    clearPendingJoin();
+    window.fbAuth.refresh();
+  });
+}
+function joinSheet(invite){
+  openSheet('<h3>'+esc(t().joinConfirmT(invite.householdName || ""))+'</h3>'
+    + '<p class="hint">'+esc(t().joinConfirmSub(invite.createdByName || ""))+'</p>'
+    + '<div class="formmsg" id="joinSheetMsg" role="alert"></div>'
+    + '<button type="button" class="primary" id="joinSheetYes">'+esc(t().joinYes)+'</button>'
+    + '<button type="button" class="secondary" id="joinSheetNo">'+esc(t().notNow)+'</button>');
+  document.getElementById("joinSheetYes").addEventListener("click", function(){
+    if(householdMeta && householdMeta.ownerUid === currentUser.uid){
+      var msg = document.getElementById("joinSheetMsg");
+      msg.textContent = t().ownerSwitch; msg.className = "formmsg err";
+      return;
+    }
+    var btn = this; btn.disabled = true;
+    window.fbAuth.joinHousehold(pendingJoinCode).then(function(){
+      closeSheet();
+      toast(t().welcomeFamily(invite.householdName || ""));
+    }, function(err){
+      btn.disabled = false;
+      var msg = document.getElementById("joinSheetMsg");
+      msg.textContent = authErrorText(err); msg.className = "formmsg err";
+    });
+  });
+  document.getElementById("joinSheetNo").addEventListener("click", function(){
+    clearPendingJoin(); closeSheet();
+  });
+}
+function inviteSheet(){
+  if(!householdMeta || !currentUser) return;
+  var meta = householdMeta;
+  var members = Object.keys(meta.members || {}).map(function(uidKey){
+    var m = meta.members[uidKey] || {};
+    return {uid:uidKey, name:m.name || "", email:m.email || "", role:m.role || "member"};
+  }).sort(function(a,b){
+    return (a.role==="owner"?0:1) - (b.role==="owner"?0:1)
+      || (a.name||a.email).localeCompare(b.name||b.email);
+  });
+  var isOwner = meta.ownerUid === currentUser.uid;
+  var h = '<h3>👥 '+esc(t().inviteT)+'</h3>'
+    + '<p class="hint"><b>'+esc(meta.name || "")+'</b> — '+esc(t().inviteSub)+'</p>'
+    + '<div class="field"><label for="inviteLinkIn">'+esc(t().inviteLinkLbl)+'</label>'
+    + '<input type="text" class="invite-link" id="inviteLinkIn" readonly value="" /></div>'
+    + '<button type="button" class="primary" id="inviteShare">'+esc(t().shareInvite)+'</button>'
+    + '<button type="button" class="secondary" id="inviteCopy">'+esc(t().copyInvite)+'</button>'
+    + '<button type="button" class="secondary" id="inviteNew">'+esc(t().newInvite)+'</button>'
+    + '<p class="hint" style="margin-top:20px"><b>'+esc(t().membersT)+'</b></p>'
+    + members.map(function(m){
+        var label = m.name || m.email || m.uid;
+        return '<div class="memberrow"><div class="who"><b>'+esc(label)
+          + (m.uid===currentUser.uid ? ' ('+esc(t().youLbl)+')' : "") + '</b>'
+          + (m.email && m.email!==label ? '<span>'+esc(m.email)+'</span>' : "") + '</div>'
+          + '<span class="role">'+esc(m.role==="owner" ? t().ownerLbl : t().memberLbl)+'</span>'
+          + (isOwner && m.uid!==currentUser.uid
+              ? '<button type="button" class="del" data-remove-member="'+esc(m.uid)+'" data-member-name="'+esc(label)+'" aria-label="'+esc(t().del+" "+label)+'">✕</button>'
+              : "")
+          + '</div>';
+      }).join("")
+    + '<p class="account-line">'+esc(t().accountT)+': <b>'+esc(currentUser.email || "")+'</b></p>'
+    + '<button type="button" class="secondary" id="accountSignOut">'+esc(t().signOut)+'</button>';
+  if(isOwner){
+    h += '<button type="button" class="danger" id="deleteFamily">'+esc(t().deleteFamily)+'</button>';
+  }else{
+    h += '<button type="button" class="danger" id="leaveFamily">'+esc(t().leaveFamily)+'</button>';
+  }
+  openSheet(h);
+  var linkInput = document.getElementById("inviteLinkIn");
+  var currentLink = "";
+  function setLink(code){
+    currentLink = inviteLinkFor(code);
+    linkInput.value = currentLink;
+  }
+  window.fbAuth.ensureInvite().then(function(inv){ setLink(inv.code); }, function(err){
+    linkInput.value = authErrorText(err);
+  });
+  linkInput.addEventListener("click", function(){ linkInput.select(); });
+  document.getElementById("inviteShare").addEventListener("click", function(){
+    if(!currentLink) return;
+    if(navigator.share){
+      navigator.share({title:t().brand, text:t().inviteSub, url:currentLink}).then(function(){}, function(err){
+        if(err && err.name === "AbortError") return;
+        copyText(currentLink, null, t().inviteCopied);
+      });
+    }else{
+      copyText(currentLink, null, t().inviteCopied);
+    }
+  });
+  document.getElementById("inviteCopy").addEventListener("click", function(){
+    if(currentLink) copyText(currentLink, this, t().inviteCopied);
+  });
+  document.getElementById("inviteNew").addEventListener("click", function(){
+    confirmSheet(t().newInviteQ, t().newInvite, function(){
+      window.fbAuth.regenerateInvite().then(function(inv){
+        inviteSheet();
+        toast("✓");
+      }, function(err){ toast(authErrorText(err)); });
+    });
+  });
+  sheetEl.querySelectorAll("[data-remove-member]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var uidKey = b.getAttribute("data-remove-member");
+      var name = b.getAttribute("data-member-name");
+      confirmSheet(t().removeMemberQ(name), t().del, function(){
+        window.fbAuth.removeMember(uidKey).then(function(){ inviteSheet(); },
+          function(err){ toast(authErrorText(err)); });
+      });
+    });
+  });
+  document.getElementById("accountSignOut").addEventListener("click", function(){
+    closeSheet();
+    window.fbAuth.signOut();
+  });
+  var leave = document.getElementById("leaveFamily");
+  if(leave) leave.addEventListener("click", function(){
+    confirmSheet(t().leaveQ, t().leaveFamily, function(){
+      window.fbAuth.leaveHousehold().then(function(){ closeSheet(); },
+        function(err){ toast(authErrorText(err)); });
+    });
+  });
+  var del = document.getElementById("deleteFamily");
+  if(del) del.addEventListener("click", function(){
+    confirmSheet(t().deleteFamilyQ, t().del, function(){
+      window.fbAuth.deleteHousehold().then(function(){ closeSheet(); },
+        function(err){ toast(authErrorText(err)); });
+    });
+  });
+}
+/* Callbacks used by the Firebase module below. */
+window.__showAuth = function(user){
+  currentUser = user || null;
+  householdMeta = null;
+  authMode = "signin";
+  setGate("auth");
+};
+window.__showSetup = function(user){
+  currentUser = user || currentUser;
+  householdMeta = null;
+  setGate("setup");
+};
+window.__showJoin = function(user, invite){
+  currentUser = user || currentUser;
+  setGate("join", invite);
+};
+window.__showApp = function(user, meta){
+  currentUser = user || currentUser;
+  householdMeta = meta;
+  state._ownerUid = currentUser ? currentUser.uid : null;
+  state._householdId = meta ? meta.id : null;
+  try{ window.localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){}
+  appReady = true;
+  gateScreen = {type:"app"};
+  render();
+};
+window.__householdMetaUpdated = function(meta){
+  householdMeta = meta;
+};
+window.__joinSheet = joinSheet;
+window.__toast = toast;
+window.__removedFromFamily = function(){ toast(t().removedFromFamily); };
+
 /* ---------- global actions ---------- */
 document.addEventListener("click", function(ev){
   var el = ev.target.closest("[data-act]");
@@ -1306,23 +1744,17 @@ document.addEventListener("click", function(ev){
   }
   if(act==="shop"){ state.active = el.getAttribute("data-id"); persist(); render(); return; }
   if(act==="add-shop"){ addShopSheet(); return; }
-  if(act==="own"){ ownProductSheet(); return; }
-  if(act==="send"){ sendSheet(); return; }
-  if(act==="paste"){ pasteSheet(); return; }
+  if(act==="camera"){ pickPhoto("gal", function(data){ ownProductSheet(data); }); return; }
+  if(act==="invite"){ inviteSheet(); return; }
   if(act==="finish"){ finishSheet(); return; }
   if(act==="add"){
     var k = el.getAttribute("data-k"), n = el.getAttribute("data-n");
     addToList(k ? {k:k} : {n:n});
     return;
   }
-  if(act==="del-saved"){
-    var ref = el.getAttribute("data-k") ? {k:el.getAttribute("data-k")} : {n:el.getAttribute("data-n")};
-    confirmSheet(t().deleteSavedQ(refName(ref,state.lang)), t().del, function(){ deleteSaved(ref); });
-    return;
-  }
-  if(act==="photo"){
-    var pref = el.getAttribute("data-k") ? {k:el.getAttribute("data-k")} : {n:el.getAttribute("data-n")};
-    photoSheet(pref);
+  if(act==="del-custom"){
+    var ref = {n:el.getAttribute("data-n")};
+    confirmSheet(t().deleteSavedQ(refName(ref,state.lang)), t().del, function(){ deleteCustomProduct(ref); });
     return;
   }
   var item = s.items.filter(function(i){ return i.uid===el.getAttribute("data-uid"); })[0];
@@ -1351,7 +1783,11 @@ render();
 
   <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js";
-  import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-database.js";
+  import { getDatabase, ref, set, update, remove, get, push, onValue }
+    from "https://www.gstatic.com/firebasejs/12.4.0/firebase-database.js";
+  import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword,
+           signInWithEmailAndPassword, sendPasswordResetEmail, signOut, updateProfile }
+    from "https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyCdSfpNs65DrxGcIwJFUBqsOMQaIIGV0fs",
@@ -1365,84 +1801,357 @@ render();
 
   const app = initializeApp(firebaseConfig);
   const db = getDatabase(app);
-  const listRef = ref(db, "shopping-list");
+  const auth = getAuth(app);
 
-  let ready = false;               /* first snapshot received? */
-  let socketConnected = false;
+  /* Data model
+     users/{uid}                 -> {email, name, householdId}
+     households/{hid}            -> {name, ownerUid, inviteCode, members, data}
+     households/{hid}/data       -> {shops, customProducts} (the shared list)
+     invites/{code}              -> {householdId, householdName, createdBy, expiresAt}
+     Security rules only let members read/write their household. */
+
+  let currentUser = null;       /* {uid,email,name} */
+  let householdId = null;
+  let householdMeta = null;
+  let householdUnsub = null;
+  let householdReady = false;   /* first snapshot of this household received */
   let queued = window.__pendingShared || null;
   let lastWritten = "";
-  let errorToastShown = false;
+  let socketConnected = false;
+  let flowGeneration = 0;
+  let joinSheetShownFor = null;
 
+  function publicUser(u){
+    return u ? {uid:u.uid, email:u.email || "", name:u.displayName || ""} : null;
+  }
+  function pendingJoinCode(){
+    try{ return window.localStorage.getItem("sl-pending-join") || null; }
+    catch(e){ return null; }
+  }
+  function clearPendingJoinStorage(){
+    try{ window.localStorage.removeItem("sl-pending-join"); }catch(e){}
+  }
+  function randomCode(){
+    const bytes = new Uint8Array(18);
+    crypto.getRandomValues(bytes);
+    return Array.from(bytes, b => b.toString(36).padStart(2,"0")).join("").slice(0,28);
+  }
   function writeShared(shared){
+    if(!householdId) return;
     const json = JSON.stringify(shared);
     if(json === lastWritten) return;
     lastWritten = json;
-    set(listRef, shared)
+    set(ref(db, "households/" + householdId + "/data"), shared)
       .then(() => { if(socketConnected) setSyncStatus("connected"); })
       .catch((err) => {
         console.error("Firebase sync write failed", err);
-        lastWritten = ""; /* allow the next change to retry */
+        lastWritten = "";
         setSyncStatus("error");
       });
   }
-
-  /* Called by persist() in the main script whenever the shared list
-     (shops / saved products) changes on this phone. */
+  /* Called by persist() whenever the shared list changes on this phone. */
   window.firebaseSaveShared = (shared) => {
-    if(!ready){ queued = shared; return; } /* never overwrite before first load */
+    if(!householdId) return;              /* not signed in / no family yet */
+    if(!householdReady){ queued = shared; return; }
     writeShared(shared);
   };
 
   onValue(ref(db, ".info/connected"), (snap) => {
     socketConnected = snap.val() === true;
-    setSyncStatus(socketConnected && ready ? "connected" : "connecting");
+    setSyncStatus(socketConnected && householdReady ? "connected" : "connecting");
   });
 
-  /* This listener is the automatic synchronisation: Firebase calls it
-     once with the current list, then again every time the other phone
-     changes anything. */
-  onValue(listRef, (snapshot) => {
-    const data = snapshot.val();
-    if(!ready){
-      ready = true;
-      if(data){
-        let incoming = normalizeShared(data);
-        if(queued){
-          incoming = mergeSharedStates(incoming, normalizeShared(queued));
-          applySharedState(incoming);
-          render();
-          writeShared(currentSharedState());
-        }else if(JSON.stringify(incoming) !== JSON.stringify(currentSharedState())){
-          applySharedState(incoming);
-          render();
-        }
-      }else{
-        /* Database is empty: this phone creates the shared list. */
-        writeShared(currentSharedState());
+  function stopHouseholdListener(){
+    if(householdUnsub){ householdUnsub(); householdUnsub = null; }
+    householdReady = false;
+    lastWritten = "";
+  }
+  function metaFromSnapshot(hid, val){
+    return {
+      id: hid,
+      name: val.name || "",
+      ownerUid: val.ownerUid || "",
+      inviteCode: val.inviteCode || null,
+      members: val.members || {}
+    };
+  }
+  function attachHousehold(hid, user){
+    stopHouseholdListener();
+    householdId = hid;
+    const gen = flowGeneration;
+    householdUnsub = onValue(ref(db, "households/" + hid), async (snap) => {
+      if(gen !== flowGeneration) return;
+      const val = snap.val();
+      if(!val){
+        /* Family list was deleted: forget it and show setup again. */
+        householdId = null; householdMeta = null;
+        stopHouseholdListener();
+        try{ await update(ref(db, "users/" + user.uid), {householdId:null}); }catch(e){}
+        window.__showSetup(user);
+        return;
       }
-      queued = null;
-      window.__pendingShared = null;
-      setSyncStatus(socketConnected ? "connected" : "connecting");
-      return;
-    }
-    if(data){
-      const incoming = normalizeShared(data);
+      const meta = metaFromSnapshot(hid, val);
+      householdMeta = meta;
+      const incoming = normalizeShared(val.data || {});
+      if(!householdReady){
+        householdReady = true;
+        if(queued){
+          const merged = mergeSharedStates(incoming, normalizeShared(queued));
+          applySharedState(merged);
+          queued = null; window.__pendingShared = null;
+          window.__showApp(user, meta);
+          writeShared(currentSharedState());
+        }else{
+          if(JSON.stringify(incoming) !== JSON.stringify(currentSharedState())){
+            applySharedState(incoming);
+          }
+          window.__showApp(user, meta);
+        }
+        setSyncStatus(socketConnected ? "connected" : "connecting");
+        maybeShowJoinSheet(user, hid);
+        return;
+      }
+      window.__householdMetaUpdated(meta);
       if(JSON.stringify(incoming) !== JSON.stringify(currentSharedState())){
         applySharedState(incoming);
         render();
       }
-    }else{
-      writeShared(currentSharedState()); /* node was deleted: restore it */
+      if(socketConnected) setSyncStatus("connected");
+    }, async (err) => {
+      if(gen !== flowGeneration) return;
+      console.error("Household read failed", err);
+      /* Most likely: removed from the family, or rules not published yet. */
+      const wasReady = householdReady;
+      stopHouseholdListener();
+      householdId = null; householdMeta = null;
+      if(wasReady){
+        try{ await update(ref(db, "users/" + user.uid), {householdId:null}); }catch(e){}
+        window.__removedFromFamily();
+        window.__showSetup(user);
+      }else{
+        setSyncStatus("error");
+        window.__showSetup(user);
+      }
+    });
+  }
+  async function fetchInvite(code){
+    const snap = await get(ref(db, "invites/" + code));
+    const inv = snap.val();
+    if(!inv || !inv.householdId){
+      const err = new Error("invalid invite"); err.code = "invite/invalid"; throw err;
     }
-    if(socketConnected) setSyncStatus("connected");
-  }, (err) => {
-    console.error("Firebase sync read failed", err);
-    setSyncStatus("error");
-    if(!errorToastShown){
-      errorToastShown = true;
-      toast("Firebase sync error — check the database rules");
+    if(inv.active === false || (inv.expiresAt && inv.expiresAt < Date.now())){
+      const err = new Error("expired invite"); err.code = "invite/expired"; throw err;
     }
+    return inv;
+  }
+  async function maybeShowJoinSheet(user, currentHid){
+    const code = pendingJoinCode();
+    if(!code || joinSheetShownFor === code + ":" + user.uid) return;
+    joinSheetShownFor = code + ":" + user.uid;
+    try{
+      const inv = await fetchInvite(code);
+      if(inv.householdId === currentHid){
+        clearPendingJoinStorage();
+        if(window.clearPendingJoin) window.clearPendingJoin();
+        return;
+      }
+      window.__joinSheet(inv);
+    }catch(e){
+      clearPendingJoinStorage();
+      if(window.clearPendingJoin) window.clearPendingJoin();
+    }
+  }
+  async function refreshFlow(){
+    const gen = ++flowGeneration;
+    const user = currentUser;
+    if(!user){
+      stopHouseholdListener();
+      householdId = null; householdMeta = null;
+      window.__showAuth(null);
+      return;
+    }
+    let userRecord = null;
+    try{
+      const snap = await get(ref(db, "users/" + user.uid));
+      userRecord = snap.val();
+    }catch(e){
+      console.error("User record read failed", e);
+    }
+    if(gen !== flowGeneration) return;
+    if(userRecord && userRecord.name && !user.name) user.name = userRecord.name;
+    const hid = userRecord && userRecord.householdId;
+    if(hid){
+      attachHousehold(hid, user);
+      return;
+    }
+    stopHouseholdListener();
+    householdId = null; householdMeta = null;
+    const code = pendingJoinCode();
+    if(code){
+      try{
+        const inv = await fetchInvite(code);
+        if(gen !== flowGeneration) return;
+        window.__showJoin(user, inv);
+        return;
+      }catch(e){
+        clearPendingJoinStorage();
+        if(window.clearPendingJoin) window.clearPendingJoin();
+        window.__showSetup(user);
+        window.__toast(authErrorText(e));
+        return;
+      }
+    }
+    window.__showSetup(user);
+  }
+
+  onAuthStateChanged(auth, (u) => {
+    currentUser = publicUser(u);
+    refreshFlow();
   });
+
+  async function ensureInvite(forceNew){
+    if(!currentUser || !householdId || !householdMeta) throw new Error("no household");
+    if(!forceNew && householdMeta.inviteCode){
+      try{
+        const inv = await fetchInvite(householdMeta.inviteCode);
+        if(inv.householdId === householdId) return {code:householdMeta.inviteCode, invite:inv};
+      }catch(e){ /* expired/replaced: make a fresh one below */ }
+    }
+    const code = randomCode();
+    const invite = {
+      householdId: householdId,
+      householdName: householdMeta.name || "",
+      createdBy: currentUser.uid,
+      createdByName: currentUser.name || currentUser.email || "",
+      createdAt: Date.now(),
+      expiresAt: Date.now() + 30*24*60*60*1000,
+      active: true
+    };
+    await set(ref(db, "invites/" + code), invite);
+    await update(ref(db, "households/" + householdId), {inviteCode:code});
+    householdMeta.inviteCode = code;
+    return {code:code, invite:invite};
+  }
+
+  window.fbAuth = {
+    refresh: refreshFlow,
+    async signIn(email, password){
+      await signInWithEmailAndPassword(auth, email, password);
+    },
+    async signUp(name, email, password){
+      const cred = await createUserWithEmailAndPassword(auth, email, password);
+      try{ await updateProfile(cred.user, {displayName:name}); }catch(e){}
+      currentUser = {uid:cred.user.uid, email:email, name:name};
+      await update(ref(db, "users/" + cred.user.uid), {
+        email:email, name:name, createdAt:Date.now()
+      });
+      refreshFlow();
+    },
+    async resetPassword(email){
+      const url = window.location.origin && window.location.origin !== "null"
+        ? window.location.origin + window.location.pathname
+        : undefined;
+      await sendPasswordResetEmail(auth, email, url ? {url:url} : undefined);
+    },
+    async signOut(){
+      stopHouseholdListener();
+      householdId = null; householdMeta = null;
+      await signOut(auth);
+    },
+    async createHousehold(name, data){
+      if(!currentUser) throw new Error("not signed in");
+      const hid = push(ref(db, "households")).key;
+      const household = {
+        name: name,
+        ownerUid: currentUser.uid,
+        createdAt: Date.now(),
+        members: {},
+        data: data
+      };
+      household.members[currentUser.uid] = {
+        name: currentUser.name || "",
+        email: currentUser.email || "",
+        role: "owner",
+        joinedAt: Date.now()
+      };
+      await set(ref(db, "households/" + hid), household);
+      await update(ref(db, "users/" + currentUser.uid), {
+        email: currentUser.email || "",
+        name: currentUser.name || "",
+        householdId: hid
+      });
+      clearPendingJoinStorage();
+      refreshFlow();
+      return hid;
+    },
+    async joinHousehold(code){
+      if(!currentUser || !code){
+        const err = new Error("invalid invite"); err.code = "invite/invalid"; throw err;
+      }
+      const inv = await fetchInvite(code);
+      if(inv.householdId === householdId){
+        clearPendingJoinStorage();
+        if(window.clearPendingJoin) window.clearPendingJoin();
+        return inv.householdId;
+      }
+      const updates = {};
+      updates["households/" + inv.householdId + "/members/" + currentUser.uid] = {
+        name: currentUser.name || "",
+        email: currentUser.email || "",
+        role: "member",
+        joinedAt: Date.now(),
+        inviteCode: code
+      };
+      updates["users/" + currentUser.uid + "/householdId"] = inv.householdId;
+      updates["users/" + currentUser.uid + "/email"] = currentUser.email || "";
+      updates["users/" + currentUser.uid + "/name"] = currentUser.name || "";
+      if(householdId && householdMeta && householdMeta.ownerUid !== currentUser.uid){
+        updates["households/" + householdId + "/members/" + currentUser.uid] = null;
+      }
+      await update(ref(db), updates);
+      clearPendingJoinStorage();
+      if(window.clearPendingJoin) window.clearPendingJoin();
+      joinSheetShownFor = null;
+      refreshFlow();
+      return inv.householdId;
+    },
+    ensureInvite: () => ensureInvite(false),
+    async regenerateInvite(){
+      const oldCode = householdMeta && householdMeta.inviteCode;
+      const result = await ensureInvite(true);
+      if(oldCode && oldCode !== result.code){
+        try{ await remove(ref(db, "invites/" + oldCode)); }catch(e){}
+      }
+      return result;
+    },
+    async removeMember(uid){
+      if(!householdId) return;
+      await remove(ref(db, "households/" + householdId + "/members/" + uid));
+    },
+    async leaveHousehold(){
+      if(!currentUser || !householdId) return;
+      const hid = householdId;
+      stopHouseholdListener();
+      householdId = null; householdMeta = null;
+      const updates = {};
+      updates["households/" + hid + "/members/" + currentUser.uid] = null;
+      updates["users/" + currentUser.uid + "/householdId"] = null;
+      await update(ref(db), updates);
+      refreshFlow();
+    },
+    async deleteHousehold(){
+      if(!currentUser || !householdId) return;
+      const hid = householdId;
+      const code = householdMeta && householdMeta.inviteCode;
+      if(code){ try{ await remove(ref(db, "invites/" + code)); }catch(e){} }
+      stopHouseholdListener();
+      householdId = null; householdMeta = null;
+      await remove(ref(db, "households/" + hid));
+      await update(ref(db, "users/" + currentUser.uid), {householdId:null});
+      refreshFlow();
+    }
+  };
 </script>
   
 </body>
