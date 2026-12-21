@@ -2439,6 +2439,11 @@ render();
     }
     if(gen !== flowGeneration) return;
     if(userRecord && userRecord.name && !user.name) user.name = userRecord.name;
+    /* Registered-user marker: one per account, written automatically
+       whenever a signed-in user opens the app. The Users screen counts
+       these markers, so existing users are included with no manual fix. */
+    try{ await set(ref(db, "stats/users/" + user.uid), true); }
+    catch(e){ console.error("User marker failed", e); }
     const hid = userRecord && userRecord.householdId;
     if(hid){
       attachHousehold(hid, user);
@@ -2494,8 +2499,9 @@ render();
   window.fbAuth = {
     refresh: refreshFlow,
     async userCount(){
-      const snap = await get(ref(db, "stats/userCount"));
-      return snap.val() || 0;
+      const snap = await get(ref(db, "stats/users"));
+      const val = snap.val() || {};
+      return Object.keys(val).length;
     },
     async signIn(email, password){
       await signInWithEmailAndPassword(auth, email, password);
@@ -2508,9 +2514,6 @@ render();
       await update(ref(db, "users/" + cred.user.uid), {
         email:email, name:name, createdAt:Date.now()
       });
-      /* Registered-user counter for the hidden Users screen. */
-      try{ await runTransaction(ref(db, "stats/userCount"), (n) => (n || 0) + 1); }
-      catch(e){ console.error("User count failed", e); }
       refreshFlow();
     },
     async resetPassword(email){
