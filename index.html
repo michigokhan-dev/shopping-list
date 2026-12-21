@@ -390,7 +390,7 @@ en:{
   pasteBtn:"Paste list", pasteSub:"from WhatsApp",
   waBtn:"Send list", waSub:"on WhatsApp",
   finBtn:"Finished ✓", finSub:"refresh the list",
-  added:function(n){return n+" added ✓";}, alreadyIn:function(n,q){return n+" is already in the list — quantity is now "+q;}, clearBought:"Clear bought", clearBoughtQ:function(n){return "Remove "+n+" bought item(s) from the list?";}, voiceAdd:"Add by voice", voiceListening:"Listening… say the products", voiceAdded:function(n){return n+" product(s) added by voice ✓";}, voiceNone:"I did not catch that. Try again.", voiceNoSupport:"Voice add is not supported on this phone/browser.", voiceHint:"Tap the microphone on your keyboard and say the products, for example: milk, bread and eggs. Then tap Add all.", voicePh:"milk, bread, eggs", voiceAddAll:"Add all", voiceTapMic:"Speak",
+  added:function(n){return n+" added ✓";}, alreadyIn:function(n,q){return n+" is already in the list — quantity is now "+q;}, clearBought:"Clear bought", clearBoughtQ:function(n){return "Remove "+n+" bought item(s) from the list?";}, voiceAdd:"Add by voice", voiceListening:"Listening… say the products", voiceAdded:function(n){return n+" product(s) added by voice ✓";}, voiceNone:"I did not catch that. Try again.", voiceNoSupport:"Voice add is not supported on this phone/browser.", voiceHint:"Say the products: milk, bread and eggs. If nothing appears, tap the microphone sign on your keyboard (bottom right), speak, then tap Add all.", voicePh:"milk, bread, eggs", voiceAddAll:"Add all", voiceTapMic:"Speak",
   removed:function(n){return n+" removed";},
   deletedSaved:function(n){return n+" deleted from saved products";},
   helpHomeT:"📱 Add to home screen",
@@ -478,7 +478,7 @@ id:{
   pasteBtn:"Tempel daftar", pasteSub:"dari WhatsApp",
   waBtn:"Kirim daftar", waSub:"lewat WhatsApp",
   finBtn:"Selesai ✓", finSub:"perbarui daftar",
-  added:function(n){return n+" ditambahkan ✓";}, alreadyIn:function(n,q){return n+" sudah ada di daftar — jumlahnya sekarang "+q;}, clearBought:"Hapus yang sudah dibeli", clearBoughtQ:function(n){return "Hapus "+n+" barang yang sudah dibeli dari daftar?";}, voiceAdd:"Tambah dengan suara", voiceListening:"Mendengarkan… sebutkan produknya", voiceAdded:function(n){return n+" produk ditambahkan dengan suara ✓";}, voiceNone:"Tidak terdengar. Coba lagi.", voiceNoSupport:"Tambah suara tidak didukung di ponsel/browser ini.", voiceHint:"Ketuk mikrofon di keyboard dan sebutkan produknya, misalnya: susu, roti dan telur. Lalu ketuk Tambah semua.", voicePh:"susu, roti, telur", voiceAddAll:"Tambah semua", voiceTapMic:"Bicara",
+  added:function(n){return n+" ditambahkan ✓";}, alreadyIn:function(n,q){return n+" sudah ada di daftar — jumlahnya sekarang "+q;}, clearBought:"Hapus yang sudah dibeli", clearBoughtQ:function(n){return "Hapus "+n+" barang yang sudah dibeli dari daftar?";}, voiceAdd:"Tambah dengan suara", voiceListening:"Mendengarkan… sebutkan produknya", voiceAdded:function(n){return n+" produk ditambahkan dengan suara ✓";}, voiceNone:"Tidak terdengar. Coba lagi.", voiceNoSupport:"Tambah suara tidak didukung di ponsel/browser ini.", voiceHint:"Sebutkan produknya: susu, roti dan telur. Jika tidak muncul apa-apa, ketuk tanda mikrofon di keyboard (kanan bawah), bicara, lalu ketuk Tambah semua.", voicePh:"susu, roti, telur", voiceAddAll:"Tambah semua", voiceTapMic:"Bicara",
   removed:function(n){return n+" dihapus";},
   deletedSaved:function(n){return n+" dihapus dari produk tersimpan";},
   helpHomeT:"📱 Tambah ke layar utama",
@@ -1931,6 +1931,12 @@ window.__removedFromFamily = function(){ toast(t().removedFromFamily); };
 
 function addVoiceText(text){
   var parts = String(text || "").split(/,|\band\b|\bdan\b|\bve\b/i).map(function(x){ return x.trim(); }).filter(Boolean);
+  if(parts.length === 1 && !matchCatalogExact(parts[0]) && parts[0].indexOf(" ") > -1){
+    var words = parts[0].split(/\s+/).filter(function(w){
+      return matchCatalogExact(w) || PRODUCTS.some(function(pr){ return fold(pr.en)===fold(w) || fold(pr.id)===fold(w) || fold(pr.tr)===fold(w); });
+    });
+    if(words.length > 1) parts = words;
+  }
   var added = 0;
   parts.forEach(function(part){
     var p = matchCatalogExact(part);
@@ -1947,19 +1953,51 @@ function addVoiceText(text){
 }
 function voiceAdd(){
   openSheet('<h3>'+esc(t().voiceAdd)+'</h3>'
+    + '<p class="hint" id="voiceStatus">'+esc(t().voiceListening)+'</p>'
     + '<p class="hint">'+esc(t().voiceHint)+'</p>'
-    + '<div class="field"><input type="text" id="voiceText" autocomplete="off" placeholder="'+esc(t().voicePh)+'" /></div>'
+    + '<div class="field"><textarea id="voiceText" rows="3" placeholder="'+esc(t().voicePh)+'"></textarea></div>'
     + '<button type="button" class="primary" id="voiceGo">'+esc(t().voiceAddAll)+'</button>');
   var input = document.getElementById("voiceText");
-  setTimeout(function(){ input.focus(); }, 350);
+  var status = document.getElementById("voiceStatus");
   document.getElementById("voiceGo").addEventListener("click", function(){
     var added = addVoiceText(input.value);
     if(added){ closeSheet(); toast(t().voiceAdded(added)); }
     else toast(t().voiceNone);
   });
-  input.addEventListener("keydown", function(ev){
-    if(ev.key === "Enter"){ ev.preventDefault(); document.getElementById("voiceGo").click(); }
-  });
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){
+    status.textContent = t().voiceHint;
+    setTimeout(function(){ input.focus(); }, 350);
+    return;
+  }
+  var rec = new SR();
+  rec.lang = state.lang === "id" ? "id-ID" : "en-GB";
+  rec.interimResults = true;
+  rec.continuous = false;
+  rec.maxAlternatives = 1;
+  var gotFinal = false;
+  rec.onresult = function(ev){
+    var text = "";
+    for(var i=0;i<ev.results.length;i++) text += ev.results[i][0].transcript;
+    input.value = text;
+    if(ev.results[ev.results.length-1].isFinal){
+      gotFinal = true;
+      var added = addVoiceText(text);
+      if(added){ closeSheet(); toast(t().voiceAdded(added)); }
+    }
+  };
+  rec.onerror = function(ev){
+    if(ev && ev.error === "aborted") return;
+    status.textContent = t().voiceHint;
+    input.focus();
+  };
+  rec.onend = function(){
+    if(!gotFinal && !input.value) status.textContent = t().voiceHint;
+  };
+  try{ rec.start(); }catch(e){
+    status.textContent = t().voiceHint;
+    setTimeout(function(){ input.focus(); }, 350);
+  }
 }
 
 /* long-press a product -> iPhone-style wiggle delete mode */
