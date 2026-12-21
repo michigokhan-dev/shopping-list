@@ -314,6 +314,10 @@ body.gate{background:#ffffff}
 .checkrow input{width:22px;height:22px;flex:0 0 auto;margin-top:1px;accent-color:var(--green)}
 .divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-weight:800;margin:22px 0 4px}
 .divider:before,.divider:after{content:"";height:1px;background:var(--line);flex:1}
+.profile-head{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;margin:6px 0 10px}
+.profile-head .avatar{width:84px;height:84px;border-radius:50%;object-fit:cover;background:#f0f0f0;color:#111;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.9rem;border:2px solid #111}
+.profile-head b{font-size:1.15rem}
+.profile-head span{color:var(--muted);font-size:.92rem}
 .memberrow{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
 .memberrow .who{flex:1;min-width:0}
 .memberrow .who b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -323,7 +327,8 @@ body.gate{background:#ffffff}
 .invite-link{width:100%;padding:13px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);font-size:.92rem;min-height:52px}
 .bbtn .ic{display:inline-flex;line-height:0}.bbtn .ic svg{width:20px;height:20px}
 .bbtn.camera{background:transparent;color:var(--ink);box-shadow:none}
-.bbtn.invite{background:transparent;color:var(--green-dark);flex:1;box-shadow:none}
+.bbtn.invite{background:transparent;color:#111;flex:1;box-shadow:none}
+.bbtn.profile{background:transparent;color:#111;box-shadow:none}
 .bbtn.fin{background:transparent;color:var(--ink);box-shadow:none}
 .account-line{color:var(--muted);line-height:1.5;margin-top:16px;word-break:break-word}
 </style>
@@ -554,7 +559,7 @@ Object.assign(STR.en, {
   deleteSavedQ:function(n){return "Delete \u201C"+n+"\u201D from Products? Items already on a list stay there.";},
   deletedSaved:function(n){return n+" deleted from Products";},
   deleteSavedLbl:function(n){return "Delete "+n+" from Products";},
-  inviteBtn:"Invite", cameraBtn:"Camera",
+  inviteBtn:"Invite", cameraBtn:"Camera", profileBtn:"Profile", changePhoto:"Change profile photo",
   loadingT:"Shopping List", loadingSub:"Connecting… If this stays here, check your internet and open the page again.",
   signInT:"Welcome back", signInSub:"Sign in to your account",
   createT:"Create account", createSub:"Create your own account. Then create your family list, or join your family's list with an invite link.",
@@ -626,7 +631,7 @@ Object.assign(STR.id, {
   deleteSavedQ:function(n){return "Hapus \u201C"+n+"\u201D dari Produk? Barang yang sudah di daftar tetap di sana.";},
   deletedSaved:function(n){return n+" dihapus dari Produk";},
   deleteSavedLbl:function(n){return "Hapus "+n+" dari Produk";},
-  inviteBtn:"Undang", cameraBtn:"Kamera",
+  inviteBtn:"Undang", cameraBtn:"Kamera", profileBtn:"Profil", changePhoto:"Ganti foto profil",
   loadingT:"Daftar Belanja", loadingSub:"Menghubungkan… Kalau tetap di sini, periksa internetmu dan buka lagi halamannya.",
   signInT:"Selamat datang kembali", signInSub:"Masuk ke akunmu",
   createT:"Buat akun", createSub:"Buat akunmu sendiri. Lalu buat daftar keluargamu, atau gabung ke daftar keluarga dengan tautan undangan.",
@@ -1117,7 +1122,8 @@ function render(){
   /* Bottom navbar: Camera | Invite (middle) | Finished */
   document.getElementById("bottomRow").innerHTML =
       '<button type="button" class="bbtn invite" data-act="invite"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5S13.9 16 14.5 19"/><circle cx="17" cy="9.5" r="2.4"/><path d="M16.5 14.7c2.2.2 3.6 1.6 4 4.3"/></svg></span>'+esc(t().inviteBtn)+'</button>'
-    + '<button type="button" class="bbtn camera" data-act="camera"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.2"/></svg></span>'+esc(t().cameraBtn)+'</button>';
+    + '<button type="button" class="bbtn camera" data-act="camera"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.2"/></svg></span>'+esc(t().cameraBtn)+'</button>'
+    + '<button type="button" class="bbtn profile" data-act="profile"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4"/></svg></span>'+esc(t().profileBtn)+'</button>';
 
   var search = document.getElementById("search");
   search.addEventListener("input", function(){ renderResults(search.value); });
@@ -1740,42 +1746,13 @@ function joinSheet(invite){
 function inviteSheet(){
   if(!householdMeta || !currentUser) return;
   var meta = householdMeta;
-  var members = Object.keys(meta.members || {}).map(function(uidKey){
-    var m = meta.members[uidKey] || {};
-    var pr = (state.profiles || {})[uidKey] || {}; return {uid:uidKey, name:pr.name || m.name || "", email:m.email || "", role:m.role || "member"};
-  }).sort(function(a,b){
-    return (a.role==="owner"?0:1) - (b.role==="owner"?0:1)
-      || (a.name||a.email).localeCompare(b.name||b.email);
-  });
-  var isOwner = meta.ownerUid === currentUser.uid;
-  var h = '<h3>👥 '+esc(t().inviteT)+'</h3>'
+  var h = '<h3>'+esc(t().inviteT)+'</h3>'
     + '<p class="hint"><b>'+esc(meta.name || "")+'</b> — '+esc(t().inviteSub)+'</p>'
     + '<div class="field"><label for="inviteLinkIn">'+esc(t().inviteLinkLbl)+'</label>'
     + '<input type="text" class="invite-link" id="inviteLinkIn" readonly value="" /></div>'
     + '<button type="button" class="primary" id="inviteShare">'+esc(t().shareInvite)+'</button>'
     + '<button type="button" class="secondary" id="inviteCopy">'+esc(t().copyInvite)+'</button>'
-    + '<button type="button" class="secondary" id="inviteNew">'+esc(t().newInvite)+'</button>'
-    + '<p class="hint" style="margin-top:20px"><b>'+esc(t().membersT)+'</b></p>'
-    + members.map(function(m){
-        var label = m.name || m.email || m.uid;
-        return '<div class="memberrow">'+avatarHtml(m.uid, label, "avatar")+'<div class="who"><b>'+esc(label)
-          + (m.uid===currentUser.uid ? ' ('+esc(t().youLbl)+')' : "") + '</b>'
-          + (m.email && m.email!==label ? '<span>'+esc(m.email)+'</span>' : "") + '</div>'
-          + '<span class="role">'+esc(m.role==="owner" ? t().ownerLbl : t().memberLbl)+'</span>'
-          + (isOwner && m.uid!==currentUser.uid
-              ? '<button type="button" class="del" data-remove-member="'+esc(m.uid)+'" data-member-name="'+esc(label)+'">'+esc(t().removeLbl)+'</button>'
-              : (!isOwner && m.uid===currentUser.uid
-                  ? '<button type="button" class="del" id="leaveFamilyRow">'+esc(t().leaveLbl)+'</button>'
-                  : ""))
-          + '</div>';
-      }).join("")
-    + '<p class="account-line">'+esc(t().accountT)+': <b>'+esc(currentUser.email || "")+'</b></p>'
-    + '<button type="button" class="secondary" id="accountSignOut">'+esc(t().signOut)+'</button>';
-  if(isOwner){
-    h += '<button type="button" class="danger" id="deleteFamily">'+esc(t().deleteFamily)+'</button>';
-  }else{
-    h += '<button type="button" class="danger" id="leaveFamily">'+esc(t().leaveFamily)+'</button>';
-  }
+    + '<button type="button" class="secondary" id="inviteNew">'+esc(t().newInvite)+'</button>';
   openSheet(h);
   var linkInput = document.getElementById("inviteLinkIn");
   var currentLink = "";
@@ -1809,12 +1786,50 @@ function inviteSheet(){
       }, function(err){ toast(authErrorText(err)); });
     });
   });
+}
+function profileSheet(){
+  if(!householdMeta || !currentUser) return;
+  var meta = householdMeta;
+  var members = Object.keys(meta.members || {}).map(function(uidKey){
+    var m = meta.members[uidKey] || {};
+    var pr = (state.profiles || {})[uidKey] || {}; return {uid:uidKey, name:pr.name || m.name || "", email:m.email || "", role:m.role || "member"};
+  }).sort(function(a,b){
+    return (a.role==="owner"?0:1) - (b.role==="owner"?0:1)
+      || (a.name||a.email).localeCompare(b.name||b.email);
+  });
+  var isOwner = meta.ownerUid === currentUser.uid;
+  var myName = currentUser.name || ((state.profiles||{})[currentUser.uid]||{}).name || currentUser.email || "";
+  var h = '<div class="profile-head">'
+    + '<button type="button" data-act="profile-photo" aria-label="'+esc(t().profilePhoto)+'">'+avatarHtml(currentUser.uid, myName, "avatar")+'</button>'
+    + '<b>'+esc(myName)+'</b><span>'+esc(currentUser.email || "")+'</span>'
+    + '<button type="button" class="linkbtn" data-act="profile-photo">'+esc(t().changePhoto)+'</button></div>'
+    + '<p class="hint" style="margin-top:14px"><b>'+esc(t().membersT)+'</b> — '+esc(meta.name || "")+'</p>'
+    + members.map(function(m){
+        var label = m.name || m.email || m.uid;
+        return '<div class="memberrow">'+avatarHtml(m.uid, label, "avatar")+'<div class="who"><b>'+esc(label)
+          + (m.uid===currentUser.uid ? ' ('+esc(t().youLbl)+')' : "") + '</b>'
+          + (m.email && m.email!==label ? '<span>'+esc(m.email)+'</span>' : "") + '</div>'
+          + '<span class="role">'+esc(m.role==="owner" ? t().ownerLbl : t().memberLbl)+'</span>'
+          + (isOwner && m.uid!==currentUser.uid
+              ? '<button type="button" class="del" data-remove-member="'+esc(m.uid)+'" data-member-name="'+esc(label)+'">'+esc(t().removeLbl)+'</button>'
+              : (!isOwner && m.uid===currentUser.uid
+                  ? '<button type="button" class="del" id="leaveFamilyRow">'+esc(t().leaveLbl)+'</button>'
+                  : ""))
+          + '</div>';
+      }).join("")
+    + '<button type="button" class="secondary" id="accountSignOut">'+esc(t().signOut)+'</button>';
+  if(isOwner){
+    h += '<button type="button" class="danger" id="deleteFamily">'+esc(t().deleteFamily)+'</button>';
+  }else{
+    h += '<button type="button" class="danger" id="leaveFamily">'+esc(t().leaveFamily)+'</button>';
+  }
+  openSheet(h);
   sheetEl.querySelectorAll("[data-remove-member]").forEach(function(b){
     b.addEventListener("click", function(){
       var uidKey = b.getAttribute("data-remove-member");
       var name = b.getAttribute("data-member-name");
       confirmSheet(t().removeMemberQ(name), t().del, function(){
-        window.fbAuth.removeMember(uidKey).then(function(){ inviteSheet(); },
+        window.fbAuth.removeMember(uidKey).then(function(){ profileSheet(); },
           function(err){ toast(authErrorText(err)); });
       });
     });
@@ -1935,6 +1950,7 @@ document.addEventListener("click", function(ev){
   if(act==="add-shop"){ addShopSheet(); return; }
   if(act==="camera"){ pickPhoto("gal", function(data){ ownProductSheet(data); }); return; }
   if(act==="invite"){ inviteSheet(); return; }
+  if(act==="profile"){ profileSheet(); return; }
   if(act==="profile-photo"){ document.getElementById("fileProfile").click(); return; }
   if(act==="finish"){ finishSheet(); return; }
   if(act==="wiggle-done"){ wiggleMode = false; render(); return; }
