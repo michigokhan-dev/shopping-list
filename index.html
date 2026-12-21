@@ -911,7 +911,7 @@ function cardHtml(ref, opts){
     + '</button>';
   if(inItem) h += '<span class="badge">'+esc(t().inList(inItem.q))+'</span>';
   if(opts.custom){
-    h += '<button type="button" class="del" data-act="del-custom" data-n="'+esc(ref.n||"")+'" aria-label="'+esc(t().deleteSavedLbl(name))+'">✕</button>';
+    h += '<button type="button" class="del" data-act="del-custom" data-k="'+esc(ref.k||"")+'" data-n="'+esc(ref.n||"")+'" aria-label="'+esc(t().deleteSavedLbl(name))+'">✕</button>';
   }
   return h + '</div>';
 }
@@ -980,15 +980,19 @@ function render(){
 
   /* Ready-made products: catalog photo products + this family's own
      camera products, all together in alphabetical order. */
-  var readyRefs = PRODUCTS.filter(function(p){ return p.g===0; })
-      .map(function(p){ return {k:p.k}; })
-      .concat(state.customProducts.filter(function(cp){ return cp.n; })
-        .map(function(cp){ return {n:cp.n}; }));
+  var readyRefs = [], readySeen = {};
+  PRODUCTS.filter(function(p){ return p.g===0; }).forEach(function(p){
+    readySeen["k:"+p.k] = true; readyRefs.push({k:p.k});
+  });
+  state.customProducts.filter(function(cp){ return cp.n || cp.photo; }).forEach(function(cp){
+    var ref = cp.n ? {n:cp.n} : {k:cp.k};
+    if(!readySeen[refId(ref)]){ readySeen[refId(ref)] = true; ref.custom = true; readyRefs.push(ref); }
+  });
   readyRefs.sort(function(a,b){
     return refName(a,L).localeCompare(refName(b,L), L==="id" ? "id" : "en", {sensitivity:"base"});
   });
   h += '<section><h2>'+esc(t().ready)+'</h2><p class="hint">'+esc(t().readyHint)+'</p><div class="grid">'
-     + readyRefs.map(function(r){ return cardHtml(r,{custom:!!r.n}); }).join("") + '</div></section>';
+     + readyRefs.map(function(r){ return cardHtml(r,{custom:!!r.custom}); }).join("") + '</div></section>';
 
   h += '<section><h2>'+esc(t().more)+'</h2><p class="hint">'+esc(t().moreHint(s.name))+'</p>';
   for(var g=1; g<GROUPS.length; g++){
@@ -1753,7 +1757,8 @@ document.addEventListener("click", function(ev){
     return;
   }
   if(act==="del-custom"){
-    var ref = {n:el.getAttribute("data-n")};
+    var dk = el.getAttribute("data-k");
+    var ref = dk ? {k:dk} : {n:el.getAttribute("data-n")};
     confirmSheet(t().deleteSavedQ(refName(ref,state.lang)), t().del, function(){ deleteCustomProduct(ref); });
     return;
   }
