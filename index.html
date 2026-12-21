@@ -2439,13 +2439,6 @@ render();
     }
     if(gen !== flowGeneration) return;
     if(userRecord && userRecord.name && !user.name) user.name = userRecord.name;
-    /* Count each registered user once, for the hidden Users screen. */
-    if(!userRecord || !userRecord.counted){
-      try{
-        await runTransaction(ref(db, "stats/userCount"), (n) => (n || 0) + 1);
-        await update(ref(db, "users/" + user.uid), {counted:true});
-      }catch(e){ console.error("User count failed", e); }
-    }
     const hid = userRecord && userRecord.householdId;
     if(hid){
       attachHousehold(hid, user);
@@ -2515,6 +2508,9 @@ render();
       await update(ref(db, "users/" + cred.user.uid), {
         email:email, name:name, createdAt:Date.now()
       });
+      /* Registered-user counter for the hidden Users screen. */
+      try{ await runTransaction(ref(db, "stats/userCount"), (n) => (n || 0) + 1); }
+      catch(e){ console.error("User count failed", e); }
       refreshFlow();
     },
     async resetPassword(email){
