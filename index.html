@@ -296,10 +296,10 @@ body.gate .shops,body.gate .sync-status,body.gate .bottombar{display:none}
 .memberrow .role{background:var(--green-soft);color:var(--green-dark);font-weight:800;font-size:.75rem;padding:4px 9px;border-radius:99px}
 .memberrow .del{width:40px;height:40px;border-radius:50%;background:var(--surface2);color:var(--red);font-weight:800}
 .invite-link{width:100%;padding:13px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);font-size:.92rem;min-height:52px}
-.bbtn .ic{font-size:1.35rem;line-height:1}
-.bbtn.camera{background:var(--amber-soft);color:var(--ink)}
-.bbtn.invite{background:var(--green);color:#fff;flex:1.25}
-.bbtn.fin{background:var(--surface2);color:var(--ink)}
+.bbtn .ic{display:inline-flex;line-height:0}.bbtn .ic svg{width:20px;height:20px}
+.bbtn.camera{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.bbtn.invite{background:#fff;color:var(--green-dark);flex:1.25;box-shadow:inset 0 0 0 1.5px var(--green)}
+.bbtn.fin{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
 .account-line{color:var(--muted);line-height:1.5;margin-top:16px;word-break:break-word}
 </style>
 </head>
@@ -1035,9 +1035,9 @@ function render(){
 
   /* Bottom navbar: Camera | Invite (middle) | Finished */
   document.getElementById("bottomRow").innerHTML =
-      '<button type="button" class="bbtn camera" data-act="camera"><span class="ic" aria-hidden="true">📷</span>'+esc(t().cameraBtn)+'</button>'
-    + '<button type="button" class="bbtn invite" data-act="invite"><span class="ic" aria-hidden="true">👥</span>'+esc(t().inviteBtn)+'</button>'
-    + '<button type="button" class="bbtn fin" data-act="finish"><span class="ic" aria-hidden="true">✓</span>'+esc(t().finBtn)+'</button>';
+      '<button type="button" class="bbtn camera" data-act="camera"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.2"/></svg></span>'+esc(t().cameraBtn)+'</button>'
+    + '<button type="button" class="bbtn invite" data-act="invite"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5S13.9 16 14.5 19"/><circle cx="17" cy="9.5" r="2.4"/><path d="M16.5 14.7c2.2.2 3.6 1.6 4 4.3"/></svg></span>'+esc(t().inviteBtn)+'</button>'
+    + '<button type="button" class="bbtn fin" data-act="finish"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.2 2.4 2.4 4.6-5"/></svg></span>'+esc(t().finBtn)+'</button>';
 
   var search = document.getElementById("search");
   search.addEventListener("input", function(){ renderResults(search.value); });
