@@ -1927,7 +1927,7 @@ window.__showApp = function(user, meta){
   if(sessionStorage.getItem("voiceReopen") === "1"){
     sessionStorage.removeItem("voiceReopen");
     sessionStorage.removeItem("voiceUsed");
-    setTimeout(voiceAdd, 700);
+    setTimeout(function(){ voiceAdd(true); }, 700);
   }
 };
 window.__householdMetaUpdated = function(meta){
@@ -1960,7 +1960,7 @@ function addVoiceText(text){
   });
   return added;
 }
-function voiceAdd(){
+function voiceAdd(waitForTap){
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   /* iPhone only lets speech recognition start once per page load:
      the second start silently hears nothing and no Allow prompt shows.
@@ -1975,6 +1975,7 @@ function voiceAdd(){
     + '<p class="hint" id="voiceStatus">'+esc(t().voiceListening)+'</p>'
     + '<p class="hint">'+esc(t().voiceHint)+'</p>'
     + '<div class="field"><textarea id="voiceText" rows="3" placeholder="'+esc(t().voicePh)+'"></textarea></div>'
+    + (waitForTap ? '<button type="button" class="secondary" id="voiceSpeak">'+esc(t().voiceTapMic)+'</button>' : "")
     + '<button type="button" class="primary" id="voiceGo">'+esc(t().doneLbl)+'</button>');
   var input = document.getElementById("voiceText");
   var status = document.getElementById("voiceStatus");
@@ -1989,6 +1990,17 @@ function voiceAdd(){
     return;
   }
   sessionStorage.setItem("voiceUsed", "1");
+  if(waitForTap){
+    status.textContent = t().voiceTapMic;
+    document.getElementById("voiceSpeak").addEventListener("click", function(){
+      this.remove();
+      status.textContent = t().voiceListening;
+      startRec();
+    });
+    return;
+  }
+  startRec();
+  function startRec(){
   var rec = new SR();
   voiceRec = rec;
   rec.lang = state.lang === "id" ? "id-ID" : "en-GB";
@@ -2025,6 +2037,7 @@ function voiceAdd(){
   try{ rec.start(); }catch(e){
     status.textContent = t().voiceHint;
     setTimeout(function(){ input.focus(); }, 350);
+  }
   }
 }
 
