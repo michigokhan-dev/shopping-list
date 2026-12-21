@@ -54,6 +54,12 @@ input,textarea{font:inherit;color:var(--ink)}
 .brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:1.02rem;letter-spacing:-.01em}
 .brand img{width:34px;height:34px;border-radius:9px;object-fit:cover}
 .shops{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.members-row{display:flex;gap:14px;margin-top:10px;overflow-x:auto;padding-bottom:2px}
+.member-chip{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:56px;max-width:88px;padding:0}
+.member-chip .avatar{width:46px;height:46px;border-radius:50%;object-fit:cover;background:var(--green-soft);color:var(--green-dark);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.05rem;border:2px solid var(--line)}
+.member-chip.me .avatar{border-color:var(--green)}
+.member-chip .mname{font-size:.72rem;font-weight:700;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+.memberrow .avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;background:var(--green-soft);color:var(--green-dark);display:flex;align-items:center;justify-content:center;font-weight:800;flex:0 0 auto}
 .sync-status{margin-top:7px;font-size:.78rem;font-weight:700;color:var(--muted)}
 .sync-status.ok{color:var(--green-dark)}
 .sync-status.err{color:var(--red)}
@@ -266,7 +272,7 @@ details.group .inner{padding:0 12px 14px}
 
 /* v2: accounts, family invite, bottom navbar */
 body.gate{padding-bottom:44px}
-body.gate .shops,body.gate .sync-status,body.gate .bottombar{display:none}
+body.gate .shops,body.gate .sync-status,body.gate .bottombar,body.gate .members-row{display:none}
 .auth-wrap{max-width:500px;margin:26px auto 0}
 .auth-card{background:var(--surface);border-radius:22px;box-shadow:var(--shadow);padding:24px 20px}
 .auth-card h1{font-size:1.55rem;margin:0 0 6px;letter-spacing:-.02em}
@@ -297,9 +303,9 @@ body.gate .shops,body.gate .sync-status,body.gate .bottombar{display:none}
 .memberrow .del{width:40px;height:40px;border-radius:50%;background:var(--surface2);color:var(--red);font-weight:800}
 .invite-link{width:100%;padding:13px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);font-size:.92rem;min-height:52px}
 .bbtn .ic{display:inline-flex;line-height:0}.bbtn .ic svg{width:20px;height:20px}
-.bbtn.camera{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
-.bbtn.invite{background:#fff;color:var(--green-dark);flex:1.25;box-shadow:inset 0 0 0 1.5px var(--green)}
-.bbtn.fin{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.bbtn.camera{background:transparent;color:var(--ink);box-shadow:none}
+.bbtn.invite{background:transparent;color:var(--green-dark);flex:1;box-shadow:none}
+.bbtn.fin{background:transparent;color:var(--ink);box-shadow:none}
 .account-line{color:var(--muted);line-height:1.5;margin-top:16px;word-break:break-word}
 </style>
 </head>
@@ -312,6 +318,7 @@ body.gate .shops,body.gate .sync-status,body.gate .bottombar{display:none}
       <button id="langId" type="button">Bahasa Indonesia</button>
     </div>
   </div>
+  <div class="members-row" id="membersRow"></div>
   <div class="shops" id="shopTabs"></div>
   <div class="sync-status" id="syncStatus" role="status">● Sync / Sinkron: connecting… / menghubungkan…</div>
 </div></div>
@@ -323,6 +330,7 @@ body.gate .shops,body.gate .sync-status,body.gate .bottombar{display:none}
 <div class="toast" id="toast" role="status"></div>
 <input type="file" id="fileCam" accept="image/*" capture="environment" class="hidden" />
 <input type="file" id="fileGal" accept="image/*" class="hidden" />
+<input type="file" id="fileProfile" accept="image/*" class="hidden" />
 
 <script>
 "use strict";
@@ -570,7 +578,7 @@ Object.assign(STR.en, {
   shareInvite:"Share invite link", copyInvite:"Copy link", newInvite:"Make a new link",
   newInviteQ:"Make a new invite link? The old link will stop working. People who already joined stay in the list.",
   inviteCopied:"Invite link copied ✓",
-  membersT:"Family members", ownerLbl:"Owner", memberLbl:"Member", youLbl:"you",
+  membersT:"Family members", ownerLbl:"Owner", memberLbl:"Member", youLbl:"you", profilePhoto:"Tap your circle to add or change your profile photo", profileSaved:"Profile photo saved ✓",
   removeMemberQ:function(n){return "Remove "+n+" from this family list? They will not see the list any more.";},
   accountT:"Your account", signOut:"Sign out",
   leaveFamily:"Leave this family list",
@@ -642,7 +650,7 @@ Object.assign(STR.id, {
   shareInvite:"Bagikan tautan undangan", copyInvite:"Salin tautan", newInvite:"Buat tautan baru",
   newInviteQ:"Buat tautan undangan baru? Tautan lama tidak bisa dipakai lagi. Orang yang sudah gabung tetap ada di daftar.",
   inviteCopied:"Tautan undangan tersalin ✓",
-  membersT:"Anggota keluarga", ownerLbl:"Pemilik", memberLbl:"Anggota", youLbl:"kamu",
+  membersT:"Anggota keluarga", ownerLbl:"Pemilik", memberLbl:"Anggota", youLbl:"kamu", profilePhoto:"Ketuk lingkaranmu untuk menambah atau mengganti foto profil", profileSaved:"Foto profil tersimpan ✓",
   removeMemberQ:function(n){return "Keluarkan "+n+" dari daftar keluarga ini? Mereka tidak bisa melihat daftarnya lagi.";},
   accountT:"Akunmu", signOut:"Keluar",
   leaveFamily:"Keluar dari daftar keluarga ini",
@@ -670,7 +678,7 @@ var LS_KEY = "ev-shopping-linkli-v1";
 var uidSeq = Date.now();
 function uid(){ return "u"+(++uidSeq); }
 function defaultState(){
-  return {lang:"en", shops:[], active:null, customProducts:[], who:"Gokhan"};
+  return {lang:"en", shops:[], active:null, customProducts:[], profiles:{}, who:"Gokhan"};
 }
 /* SYNC HELPERS START */
 /* Firebase Realtime Database drops empty arrays and null values, and can
@@ -713,7 +721,14 @@ function normalizeShared(data){
     sv = sv || {};
     return {k: sv.k || null, n: sv.n || null, photo: sv.photo || null};
   }).filter(function(sv){ return sv.n || sv.photo; });
-  return {shops: shops, customProducts: customProducts};
+  var profiles = {};
+  if(data.profiles && typeof data.profiles === "object"){
+    Object.keys(data.profiles).forEach(function(uidKey){
+      var pr = data.profiles[uidKey] || {};
+      if(pr.photo || pr.name) profiles[uidKey] = {name: pr.name || "", photo: pr.photo || null};
+    });
+  }
+  return {shops: shops, customProducts: customProducts, profiles: profiles};
 }
 /* Union merge, used only for a change made in the first moment before the
    first Firebase snapshot arrives: it must not wipe out what the other
@@ -739,14 +754,19 @@ function mergeSharedStates(server, local){
     if(!customById[id]) customOrder.push(id);
     customById[id] = sv;
   });
+  var profiles = {};
+  [server.profiles || {}, local.profiles || {}].forEach(function(src){
+    Object.keys(src).forEach(function(uidKey){ profiles[uidKey] = src[uidKey]; });
+  });
   return normalizeShared({
     shops: shopOrder.map(function(id){ return shopsById[id]; }),
-    customProducts: customOrder.map(function(id){ return customById[id]; })
+    customProducts: customOrder.map(function(id){ return customById[id]; }),
+    profiles: profiles
   });
 }
 /* SYNC HELPERS END */
 function currentSharedState(){
-  return JSON.parse(JSON.stringify({shops: state.shops, customProducts: state.customProducts}));
+  return JSON.parse(JSON.stringify({shops: state.shops, customProducts: state.customProducts, profiles: state.profiles || {}}));
 }
 var state = defaultState();
 try{
@@ -760,6 +780,7 @@ try{
         shops: shared0.shops,
         active: parsed.active,
         customProducts: shared0.customProducts,
+        profiles: shared0.profiles,
         who: parsed.who || "Gokhan",
         installDismissed: !!parsed.installDismissed,
         _ownerUid: parsed._ownerUid || null,
@@ -775,6 +796,7 @@ var lastSharedJSON = JSON.stringify(currentSharedState());
 function applySharedState(shared){
   state.shops = shared.shops;
   state.customProducts = shared.customProducts;
+  state.profiles = shared.profiles || {};
   if(!state.shops.some(function(sh){ return sh.id === state.active; })){
     state.active = state.shops.length ? state.shops[0].id : null;
   }
@@ -945,6 +967,34 @@ function isStandalone(){
   return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)
       || window.navigator.standalone === true;
 }
+function avatarHtml(uidKey, name, cls){
+  var pr = (state.profiles || {})[uidKey];
+  if(pr && pr.photo) return '<img class="'+cls+'" src="'+esc(pr.photo)+'" alt="" />';
+  var initial = (name || "?").trim().charAt(0).toLocaleUpperCase() || "?";
+  return '<span class="'+cls+'" aria-hidden="true">'+esc(initial)+'</span>';
+}
+function renderMembers(){
+  var row = document.getElementById("membersRow");
+  if(!row) return;
+  if(!householdMeta || !currentUser){ row.innerHTML = ""; return; }
+  var members = Object.keys(householdMeta.members || {}).map(function(uidKey){
+    var m = householdMeta.members[uidKey] || {};
+    var pr = (state.profiles || {})[uidKey] || {};
+    return {uid:uidKey, name: pr.name || m.name || m.email || "", role:m.role || "member"};
+  }).sort(function(a,b){
+    return (a.uid===currentUser.uid?0:1) - (b.uid===currentUser.uid?0:1)
+      || (a.role==="owner"?0:1) - (b.role==="owner"?0:1)
+      || a.name.localeCompare(b.name);
+  });
+  row.innerHTML = members.map(function(m){
+    var me = m.uid === currentUser.uid;
+    var inner = avatarHtml(m.uid, m.name, "avatar")
+      + '<span class="mname">'+esc(m.name)+'</span>';
+    return me
+      ? '<button type="button" class="member-chip me" data-act="profile-photo" aria-label="'+esc(t().profilePhoto)+'">'+inner+'</button>'
+      : '<div class="member-chip">'+inner+'</div>';
+  }).join("");
+}
 function render(){
   if(!appReady){ renderGate(); return; }
   document.body.classList.remove("gate");
@@ -963,6 +1013,7 @@ function render(){
   }).join("");
   tabs += '<button type="button" class="add-shop" data-act="add-shop">'+esc(t().addShop)+'</button>';
   document.getElementById("shopTabs").innerHTML = tabs;
+  renderMembers();
 
   var total = s ? s.items.length : 0;
   var bought = s ? s.items.filter(function(i){return i.done;}).length : 0;
@@ -1035,9 +1086,8 @@ function render(){
 
   /* Bottom navbar: Camera | Invite (middle) | Finished */
   document.getElementById("bottomRow").innerHTML =
-      '<button type="button" class="bbtn camera" data-act="camera"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.2"/></svg></span>'+esc(t().cameraBtn)+'</button>'
-    + '<button type="button" class="bbtn invite" data-act="invite"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5S13.9 16 14.5 19"/><circle cx="17" cy="9.5" r="2.4"/><path d="M16.5 14.7c2.2.2 3.6 1.6 4 4.3"/></svg></span>'+esc(t().inviteBtn)+'</button>'
-    + '<button type="button" class="bbtn fin" data-act="finish"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.2 2.4 2.4 4.6-5"/></svg></span>'+esc(t().finBtn)+'</button>';
+      '<button type="button" class="bbtn invite" data-act="invite"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5S13.9 16 14.5 19"/><circle cx="17" cy="9.5" r="2.4"/><path d="M16.5 14.7c2.2.2 3.6 1.6 4 4.3"/></svg></span>'+esc(t().inviteBtn)+'</button>'
+    + '<button type="button" class="bbtn camera" data-act="camera"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.2"/></svg></span>'+esc(t().cameraBtn)+'</button>';
 
   var search = document.getElementById("search");
   search.addEventListener("input", function(){ renderResults(search.value); });
@@ -1203,6 +1253,31 @@ function handleFile(input){
 }
 document.getElementById("fileCam").addEventListener("change", function(){ handleFile(this); });
 document.getElementById("fileGal").addEventListener("change", function(){ handleFile(this); });
+document.getElementById("fileProfile").addEventListener("change", function(){
+  var file = this.files && this.files[0];
+  this.value = "";
+  if(!file || !currentUser) return;
+  var url = URL.createObjectURL(file);
+  var img = new Image();
+  img.onload = function(){
+    try{
+      var size = Math.min(img.naturalWidth, img.naturalHeight);
+      var sx = (img.naturalWidth - size) / 2, sy = (img.naturalHeight - size) / 2;
+      var canvas = document.createElement("canvas");
+      canvas.width = 256; canvas.height = 256;
+      canvas.getContext("2d").drawImage(img, sx, sy, size, size, 0, 0, 256, 256);
+      URL.revokeObjectURL(url);
+      if(!state.profiles) state.profiles = {};
+      state.profiles[currentUser.uid] = {
+        name: currentUser.name || (state.profiles[currentUser.uid] || {}).name || "",
+        photo: canvas.toDataURL("image/jpeg", 0.85)
+      };
+      persist(); render(); toast(t().profileSaved);
+    }catch(e){ toast(t().photoErr); }
+  };
+  img.onerror = function(){ URL.revokeObjectURL(url); toast(t().photoErr); };
+  img.src = url;
+});
 
 function ownProductSheet(initialPhoto){
   var photo = initialPhoto || null, alsoAdd = !!shop();
@@ -1627,7 +1702,7 @@ function inviteSheet(){
   var meta = householdMeta;
   var members = Object.keys(meta.members || {}).map(function(uidKey){
     var m = meta.members[uidKey] || {};
-    return {uid:uidKey, name:m.name || "", email:m.email || "", role:m.role || "member"};
+    var pr = (state.profiles || {})[uidKey] || {}; return {uid:uidKey, name:pr.name || m.name || "", email:m.email || "", role:m.role || "member"};
   }).sort(function(a,b){
     return (a.role==="owner"?0:1) - (b.role==="owner"?0:1)
       || (a.name||a.email).localeCompare(b.name||b.email);
@@ -1643,7 +1718,7 @@ function inviteSheet(){
     + '<p class="hint" style="margin-top:20px"><b>'+esc(t().membersT)+'</b></p>'
     + members.map(function(m){
         var label = m.name || m.email || m.uid;
-        return '<div class="memberrow"><div class="who"><b>'+esc(label)
+        return '<div class="memberrow">'+avatarHtml(m.uid, label, "avatar")+'<div class="who"><b>'+esc(label)
           + (m.uid===currentUser.uid ? ' ('+esc(t().youLbl)+')' : "") + '</b>'
           + (m.email && m.email!==label ? '<span>'+esc(m.email)+'</span>' : "") + '</div>'
           + '<span class="role">'+esc(m.role==="owner" ? t().ownerLbl : t().memberLbl)+'</span>'
@@ -1749,6 +1824,7 @@ window.__showApp = function(user, meta){
 };
 window.__householdMetaUpdated = function(meta){
   householdMeta = meta;
+  if(appReady) renderMembers();
 };
 window.__joinSheet = joinSheet;
 window.__toast = toast;
@@ -1783,6 +1859,7 @@ document.addEventListener("click", function(ev){
   if(act==="add-shop"){ addShopSheet(); return; }
   if(act==="camera"){ pickPhoto("gal", function(data){ ownProductSheet(data); }); return; }
   if(act==="invite"){ inviteSheet(); return; }
+  if(act==="profile-photo"){ document.getElementById("fileProfile").click(); return; }
   if(act==="finish"){ finishSheet(); return; }
   if(act==="add"){
     var k = el.getAttribute("data-k"), n = el.getAttribute("data-n");
