@@ -1229,7 +1229,11 @@ function openSheet(html){
   overlay.classList.add("open");
   sheetEl.scrollTop = 0;
 }
-function closeSheet(){ overlay.classList.remove("open"); sheetEl.innerHTML=""; }
+var voiceRec = null;
+function closeSheet(){
+  if(voiceRec){ try{ voiceRec.stop(); }catch(e){} voiceRec = null; }
+  overlay.classList.remove("open"); sheetEl.innerHTML="";
+}
 overlay.addEventListener("click", function(ev){ if(ev.target===overlay) closeSheet(); });
 
 function confirmSheet(question, confirmLabel, onYes){
@@ -1920,6 +1924,11 @@ window.__showApp = function(user, meta){
   appReady = true;
   gateScreen = {type:"app"};
   render();
+  if(sessionStorage.getItem("voiceReopen") === "1"){
+    sessionStorage.removeItem("voiceReopen");
+    sessionStorage.removeItem("voiceUsed");
+    setTimeout(voiceAdd, 700);
+  }
 };
 window.__householdMetaUpdated = function(meta){
   householdMeta = meta;
@@ -1952,47 +1961,66 @@ function addVoiceText(text){
   return added;
 }
 function voiceAdd(){
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  /* iPhone only lets speech recognition start once per page load:
+     the second start silently hears nothing and no Allow prompt shows.
+     So on a later tap we reload the page first (list and sign-in are
+     saved), which makes iPhone ask Allow again and listening works. */
+  if(SR && sessionStorage.getItem("voiceUsed") === "1"){
+    sessionStorage.setItem("voiceReopen", "1");
+    location.reload();
+    return;
+  }
   openSheet('<h3>'+esc(t().voiceAdd)+'</h3>'
     + '<p class="hint" id="voiceStatus">'+esc(t().voiceListening)+'</p>'
     + '<p class="hint">'+esc(t().voiceHint)+'</p>'
     + '<div class="field"><textarea id="voiceText" rows="3" placeholder="'+esc(t().voicePh)+'"></textarea></div>'
-    + '<button type="button" class="primary" id="voiceGo">'+esc(t().voiceAddAll)+'</button>');
+    + '<button type="button" class="primary" id="voiceGo">'+esc(t().doneLbl)+'</button>');
   var input = document.getElementById("voiceText");
   var status = document.getElementById("voiceStatus");
   document.getElementById("voiceGo").addEventListener("click", function(){
-    var added = addVoiceText(input.value);
-    if(added){ closeSheet(); toast(t().voiceAdded(added)); }
-    else toast(t().voiceNone);
+    var added = input.value.trim() ? addVoiceText(input.value) : 0;
+    closeSheet();
+    if(added) toast(t().voiceAdded(added));
   });
-  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if(!SR){
     status.textContent = t().voiceHint;
     setTimeout(function(){ input.focus(); }, 350);
     return;
   }
+  sessionStorage.setItem("voiceUsed", "1");
   var rec = new SR();
+  voiceRec = rec;
   rec.lang = state.lang === "id" ? "id-ID" : "en-GB";
   rec.interimResults = true;
-  rec.continuous = false;
+  rec.continuous = true;
   rec.maxAlternatives = 1;
-  var gotFinal = false;
+  var processedFinals = 0;
   rec.onresult = function(ev){
-    var text = "";
-    for(var i=0;i<ev.results.length;i++) text += ev.results[i][0].transcript;
-    input.value = text;
-    if(ev.results[ev.results.length-1].isFinal){
-      gotFinal = true;
-      var added = addVoiceText(text);
-      if(added){ closeSheet(); toast(t().voiceAdded(added)); }
+    var interim = "";
+    for(var i=0;i<ev.results.length;i++){
+      var r = ev.results[i];
+      if(r.isFinal){
+        if(i >= processedFinals){
+          processedFinals = i + 1;
+          var addedNow = addVoiceText(r[0].transcript);
+          if(addedNow) status.textContent = t().voiceAdded(addedNow) + " " + t().voiceListening;
+        }
+      }else{
+        interim += r[0].transcript + " ";
+      }
     }
+    input.value = interim.trim();
   };
   rec.onerror = function(ev){
-    if(ev && ev.error === "aborted") return;
+    if(ev && (ev.error === "aborted" || ev.error === "no-speech")) return;
     status.textContent = t().voiceHint;
-    input.focus();
   };
   rec.onend = function(){
-    if(!gotFinal && !input.value) status.textContent = t().voiceHint;
+    /* keep listening while the sheet is open, so speaking again works */
+    if(voiceRec === rec && document.getElementById("voiceText")){
+      try{ rec.start(); }catch(e){}
+    }
   };
   try{ rec.start(); }catch(e){
     status.textContent = t().voiceHint;
