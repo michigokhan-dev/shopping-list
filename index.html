@@ -168,7 +168,15 @@ h2{font-size:1.08rem;margin:0 0 4px;letter-spacing:-.01em}
   position:absolute;width:36px;height:36px;min-height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;
   background:rgba(255,255,255,.94);color:#333;box-shadow:0 1px 6px rgba(0,0,0,.25);font-size:1rem;
 }
-.card .del{top:6px;right:6px;font-weight:800}
+.card .del{top:-2px;left:-2px;right:auto;width:26px;height:26px;min-height:26px;font-weight:800;background:#111;color:#fff;display:none;z-index:3}
+body.wiggle .card .del{display:flex}
+body.wiggle .card{overflow:visible;animation:wiggle .28s ease-in-out infinite alternate}
+body.wiggle .card:nth-child(2n){animation-delay:.07s}
+body.wiggle .card:nth-child(3n){animation-delay:.14s}
+@keyframes wiggle{from{transform:rotate(-1.1deg)}to{transform:rotate(1.1deg)}}
+.wiggle-done{background:#111;color:#fff;border-radius:999px;padding:7px 18px;font-weight:800;float:right}
+.restore-hidden{margin-top:10px;text-decoration:underline;font-weight:700;color:#111;padding:6px 2px}
+.card{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .card .cam{bottom:52px;right:6px;font-size:.95rem}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{
@@ -311,7 +319,7 @@ body.gate{background:#ffffff}
 .memberrow .who b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .memberrow .who span{color:var(--muted);font-size:.84rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
 .memberrow .role{background:var(--green-soft);color:var(--green-dark);font-weight:800;font-size:.75rem;padding:4px 9px;border-radius:99px}
-.memberrow .del{width:40px;height:40px;border-radius:50%;background:var(--surface2);color:var(--red);font-weight:800}
+.memberrow .del{width:auto;height:auto;border-radius:999px;background:#fff;border:1.5px solid #111;color:#111;font-weight:800;padding:8px 14px;min-height:40px}
 .invite-link{width:100%;padding:13px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);font-size:.92rem;min-height:52px}
 .bbtn .ic{display:inline-flex;line-height:0}.bbtn .ic svg{width:20px;height:20px}
 .bbtn.camera{background:transparent;color:var(--ink);box-shadow:none}
@@ -593,7 +601,7 @@ Object.assign(STR.en, {
   membersT:"Family members", ownerLbl:"Owner", memberLbl:"Member", youLbl:"you", profilePhoto:"Tap your circle to add or change your profile photo", profileSaved:"Profile photo saved ✓",
   removeMemberQ:function(n){return "Remove "+n+" from this family list? They will not see the list any more.";},
   accountT:"Your account", signOut:"Sign out",
-  leaveFamily:"Leave this family list",
+  leaveFamily:"Leave this family list", leaveLbl:"Leave", removeLbl:"Remove", doneLbl:"Done", hiddenRestore:function(n){return "Hidden products ("+n+") — show all again";}, hideProductQ:function(n){return "Remove \u201C"+n+"\u201D from Products for your family?";},
   leaveQ:"Leave this family list? You will not see it any more. You can join again with a new invite link.",
   deleteFamily:"Delete this family list",
   deleteFamilyQ:"Delete this family list for everyone? The list and its products will be gone. This cannot be undone.",
@@ -665,7 +673,7 @@ Object.assign(STR.id, {
   membersT:"Anggota keluarga", ownerLbl:"Pemilik", memberLbl:"Anggota", youLbl:"kamu", profilePhoto:"Ketuk lingkaranmu untuk menambah atau mengganti foto profil", profileSaved:"Foto profil tersimpan ✓",
   removeMemberQ:function(n){return "Keluarkan "+n+" dari daftar keluarga ini? Mereka tidak bisa melihat daftarnya lagi.";},
   accountT:"Akunmu", signOut:"Keluar",
-  leaveFamily:"Keluar dari daftar keluarga ini",
+  leaveFamily:"Keluar dari daftar keluarga ini", leaveLbl:"Keluar", removeLbl:"Keluarkan", doneLbl:"Selesai", hiddenRestore:function(n){return "Produk tersembunyi ("+n+") — tampilkan semua lagi";}, hideProductQ:function(n){return "Hapus \u201C"+n+"\u201D dari Produk untuk keluargamu?";},
   leaveQ:"Keluar dari daftar keluarga ini? Kamu tidak bisa melihatnya lagi. Kamu bisa gabung lagi dengan tautan undangan baru.",
   deleteFamily:"Hapus daftar keluarga ini",
   deleteFamilyQ:"Hapus daftar keluarga ini untuk semua orang? Daftar dan produknya akan hilang. Ini tidak bisa dibatalkan.",
@@ -690,7 +698,7 @@ var LS_KEY = "ev-shopping-linkli-v1";
 var uidSeq = Date.now();
 function uid(){ return "u"+(++uidSeq); }
 function defaultState(){
-  return {lang:"en", shops:[], active:null, customProducts:[], profiles:{}, who:"Gokhan"};
+  return {lang:"en", shops:[], active:null, customProducts:[], profiles:{}, hiddenProducts:[], who:"Gokhan"};
 }
 /* SYNC HELPERS START */
 /* Firebase Realtime Database drops empty arrays and null values, and can
@@ -740,7 +748,8 @@ function normalizeShared(data){
       if(pr.photo || pr.name) profiles[uidKey] = {name: pr.name || "", photo: pr.photo || null};
     });
   }
-  return {shops: shops, customProducts: customProducts, profiles: profiles};
+  var hiddenProducts = toArray(data.hiddenProducts).filter(function(x){ return typeof x === "string"; });
+  return {shops: shops, customProducts: customProducts, profiles: profiles, hiddenProducts: hiddenProducts};
 }
 /* Union merge, used only for a change made in the first moment before the
    first Firebase snapshot arrives: it must not wipe out what the other
@@ -773,12 +782,13 @@ function mergeSharedStates(server, local){
   return normalizeShared({
     shops: shopOrder.map(function(id){ return shopsById[id]; }),
     customProducts: customOrder.map(function(id){ return customById[id]; }),
-    profiles: profiles
+    profiles: profiles,
+    hiddenProducts: (local.hiddenProducts && local.hiddenProducts.length ? local.hiddenProducts : server.hiddenProducts) || []
   });
 }
 /* SYNC HELPERS END */
 function currentSharedState(){
-  return JSON.parse(JSON.stringify({shops: state.shops, customProducts: state.customProducts, profiles: state.profiles || {}}));
+  return JSON.parse(JSON.stringify({shops: state.shops, customProducts: state.customProducts, profiles: state.profiles || {}, hiddenProducts: state.hiddenProducts || []}));
 }
 var state = defaultState();
 try{
@@ -793,6 +803,7 @@ try{
         active: parsed.active,
         customProducts: shared0.customProducts,
         profiles: shared0.profiles,
+        hiddenProducts: shared0.hiddenProducts,
         who: parsed.who || "Gokhan",
         installDismissed: !!parsed.installDismissed,
         _ownerUid: parsed._ownerUid || null,
@@ -809,6 +820,7 @@ function applySharedState(shared){
   state.shops = shared.shops;
   state.customProducts = shared.customProducts;
   state.profiles = shared.profiles || {};
+  state.hiddenProducts = shared.hiddenProducts || [];
   if(!state.shops.some(function(sh){ return sh.id === state.active; })){
     state.active = state.shops.length ? state.shops[0].id : null;
   }
@@ -961,9 +973,7 @@ function cardHtml(ref, opts){
     + '<span class="cn">'+esc(name)+'</span>'
     + '</button>';
   if(inItem) h += '<span class="badge">'+esc(t().inList(inItem.q))+'</span>';
-  if(opts.custom){
-    h += '<button type="button" class="del" data-act="del-custom" data-k="'+esc(ref.k||"")+'" data-n="'+esc(ref.n||"")+'" aria-label="'+esc(t().deleteSavedLbl(name))+'">✕</button>';
-  }
+  h += '<button type="button" class="del" data-act="del-product" data-k="'+esc(ref.k||"")+'" data-n="'+esc(ref.n||"")+'" data-custom="'+(opts.custom?"1":"")+'" aria-label="'+esc(t().deleteSavedLbl(name))+'">−</button>';
   return h + '</div>';
 }
 function chipHtml(p){
@@ -1007,6 +1017,7 @@ function renderMembers(){
       : '<div class="member-chip">'+inner+'</div>';
   }).join("");
 }
+var wiggleMode = false;
 function render(){
   if(!appReady){ renderGate(); return; }
   document.body.classList.remove("gate");
@@ -1026,6 +1037,7 @@ function render(){
   }).join("");
   tabs += '<button type="button" class="add-shop" data-act="add-shop">'+esc(t().addShop)+'</button>';
   document.getElementById("shopTabs").innerHTML = tabs;
+  document.body.classList.toggle("wiggle", wiggleMode);
   renderMembers();
 
   var total = s ? s.items.length : 0;
@@ -1065,6 +1077,7 @@ function render(){
      camera products, all together in alphabetical order. */
   var readyRefs = [], readySeen = {};
   PRODUCTS.forEach(function(p){
+    if((state.hiddenProducts||[]).indexOf("k:"+p.k) > -1) return;
     readySeen["k:"+p.k] = true; readyRefs.push({k:p.k});
   });
   state.customProducts.filter(function(cp){ return cp.n || cp.photo; }).forEach(function(cp){
@@ -1074,8 +1087,12 @@ function render(){
   readyRefs.sort(function(a,b){
     return refName(a,L).localeCompare(refName(b,L), L==="id" ? "id" : "en", {sensitivity:"base"});
   });
-  h += '<section><h2>'+esc(t().ready)+'</h2><p class="hint">'+esc(t().readyHint)+'</p><div class="grid">'
-     + readyRefs.map(function(r){ return cardHtml(r,{custom:!!r.custom}); }).join("") + '</div></section>';
+  h += '<section><h2>'+esc(t().ready)
+     + (wiggleMode ? '<button type="button" class="wiggle-done" data-act="wiggle-done">'+esc(t().doneLbl)+'</button>' : "")
+     + '</h2><p class="hint">'+esc(t().readyHint)+'</p><div class="grid">'
+     + readyRefs.map(function(r){ return cardHtml(r,{custom:!!r.custom}); }).join("") + '</div>'
+     + ((state.hiddenProducts||[]).length ? '<button type="button" class="restore-hidden" data-act="restore-hidden">'+esc(t().hiddenRestore(state.hiddenProducts.length))+'</button>' : "")
+     + '</section>';
 
   h += '<section><h2>'+esc(t().more)+'</h2><p class="hint">'+esc(t().moreHint(s ? s.name : t().noShopT))+'</p>';
   for(var g=1; g<GROUPS.length; g++){
@@ -1746,8 +1763,10 @@ function inviteSheet(){
           + (m.email && m.email!==label ? '<span>'+esc(m.email)+'</span>' : "") + '</div>'
           + '<span class="role">'+esc(m.role==="owner" ? t().ownerLbl : t().memberLbl)+'</span>'
           + (isOwner && m.uid!==currentUser.uid
-              ? '<button type="button" class="del" data-remove-member="'+esc(m.uid)+'" data-member-name="'+esc(label)+'" aria-label="'+esc(t().del+" "+label)+'">✕</button>'
-              : "")
+              ? '<button type="button" class="del" data-remove-member="'+esc(m.uid)+'" data-member-name="'+esc(label)+'">'+esc(t().removeLbl)+'</button>'
+              : (!isOwner && m.uid===currentUser.uid
+                  ? '<button type="button" class="del" id="leaveFamilyRow">'+esc(t().leaveLbl)+'</button>'
+                  : ""))
           + '</div>';
       }).join("")
     + '<p class="account-line">'+esc(t().accountT)+': <b>'+esc(currentUser.email || "")+'</b></p>'
@@ -1804,6 +1823,13 @@ function inviteSheet(){
     closeSheet();
     window.fbAuth.signOut();
   });
+  var leaveRow = document.getElementById("leaveFamilyRow");
+  if(leaveRow) leaveRow.addEventListener("click", function(){
+    confirmSheet(t().leaveQ, t().leaveFamily, function(){
+      window.fbAuth.leaveHousehold().then(function(){ closeSheet(); },
+        function(err){ toast(authErrorText(err)); });
+    });
+  });
   var leave = document.getElementById("leaveFamily");
   if(leave) leave.addEventListener("click", function(){
     confirmSheet(t().leaveQ, t().leaveFamily, function(){
@@ -1853,6 +1879,33 @@ window.__joinSheet = joinSheet;
 window.__toast = toast;
 window.__removedFromFamily = function(){ toast(t().removedFromFamily); };
 
+/* long-press a product -> iPhone-style wiggle delete mode */
+var pressTimer = null, pressStart = null;
+document.addEventListener("pointerdown", function(ev){
+  var card = ev.target.closest ? ev.target.closest(".card") : null;
+  if(!card || wiggleMode) return;
+  pressStart = {x:ev.clientX, y:ev.clientY};
+  pressTimer = setTimeout(function(){
+    pressTimer = null;
+    wiggleMode = true;
+    if(navigator.vibrate) navigator.vibrate(30);
+    render();
+  }, 550);
+});
+["pointerup","pointercancel"].forEach(function(type){
+  document.addEventListener(type, function(){
+    if(pressTimer){ clearTimeout(pressTimer); pressTimer = null; }
+  });
+});
+document.addEventListener("pointermove", function(ev){
+  if(pressTimer && pressStart && Math.hypot(ev.clientX-pressStart.x, ev.clientY-pressStart.y) > 12){
+    clearTimeout(pressTimer); pressTimer = null;
+  }
+});
+document.addEventListener("contextmenu", function(ev){
+  if(ev.target.closest && ev.target.closest(".card")) ev.preventDefault();
+});
+
 /* ---------- global actions ---------- */
 document.addEventListener("click", function(ev){
   var el = ev.target.closest("[data-act]");
@@ -1884,7 +1937,25 @@ document.addEventListener("click", function(ev){
   if(act==="invite"){ inviteSheet(); return; }
   if(act==="profile-photo"){ document.getElementById("fileProfile").click(); return; }
   if(act==="finish"){ finishSheet(); return; }
+  if(act==="wiggle-done"){ wiggleMode = false; render(); return; }
+  if(act==="restore-hidden"){ state.hiddenProducts = []; persist(); render(); return; }
+  if(act==="del-product"){
+    var dk2 = el.getAttribute("data-k");
+    var ref2 = dk2 ? {k:dk2} : {n:el.getAttribute("data-n")};
+    var nm2 = refName(ref2, state.lang);
+    if(el.getAttribute("data-custom")){
+      confirmSheet(t().deleteSavedQ(nm2), t().del, function(){ deleteCustomProduct(ref2); });
+    }else{
+      confirmSheet(t().hideProductQ(nm2), t().del, function(){
+        if(!state.hiddenProducts) state.hiddenProducts = [];
+        if(state.hiddenProducts.indexOf(refId(ref2)) === -1) state.hiddenProducts.push(refId(ref2));
+        persist(); render();
+      });
+    }
+    return;
+  }
   if(act==="add"){
+    if(wiggleMode){ wiggleMode = false; render(); return; }
     var k = el.getAttribute("data-k"), n = el.getAttribute("data-n");
     addToList(k ? {k:k} : {n:n});
     return;
