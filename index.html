@@ -1,4 +1,4 @@
-<<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
@@ -546,7 +546,7 @@ Object.assign(STR.en, {
   passwordAgain:"Password again",
   signInGo:"Sign in", createGo:"Create account", forgotGo:"Send reset email",
   forgotLink:"Forgot password?", backToSignIn:"Back to sign in",
-  invitedNotice:"You were invited to a family shopping list. Sign in or create an account, then you will join that list.",
+  invitedNotice:"You were invited to a family shopping list. Create your account and you will go straight into that list — no extra steps.",
   resetSent:"If an account exists for that email, a password reset link is on its way. Check your inbox and spam folder.",
   passMismatch:"The two passwords are not the same.",
   passShort:"Password must be at least 6 characters.",
@@ -618,7 +618,7 @@ Object.assign(STR.id, {
   passwordAgain:"Kata sandi lagi",
   signInGo:"Masuk", createGo:"Buat akun", forgotGo:"Kirim email reset",
   forgotLink:"Lupa kata sandi?", backToSignIn:"Kembali masuk",
-  invitedNotice:"Kamu diundang ke daftar belanja keluarga. Masuk atau buat akun, lalu kamu akan gabung ke daftar itu.",
+  invitedNotice:"Kamu diundang ke daftar belanja keluarga. Buat akunmu dan kamu langsung masuk ke daftar itu — tanpa langkah tambahan.",
   resetSent:"Kalau ada akun dengan email itu, tautan reset kata sandi sedang dikirim. Periksa kotak masuk dan folder spam.",
   passMismatch:"Kedua kata sandinya tidak sama.",
   passShort:"Kata sandi minimal 6 karakter.",
@@ -1422,6 +1422,7 @@ try{
     pendingJoinCode = window.localStorage.getItem("sl-pending-join") || null;
   }
 }catch(e){}
+if(pendingJoinCode) authMode = "create";
 function clearPendingJoin(){
   pendingJoinCode = null;
   try{
@@ -1516,7 +1517,6 @@ function renderAuth(app){
   var title = mode==="create" ? t().createT : mode==="forgot" ? t().forgotT : t().signInT;
   var sub = mode==="create" ? t().createSub : mode==="forgot" ? t().forgotSub : t().signInSub;
   var h = '<div class="auth-wrap"><div class="auth-card">'+langPickerHtml()+'<h1>'+esc(title)+'</h1><p class="sub">'+esc(sub)+'</p>';
-  if(pendingJoinCode) h += '<div class="invite-notice">👥 '+esc(t().invitedNotice)+'</div>';
   if(mode !== "forgot"){
     h += '<div class="auth-tabs" role="tablist">'
       + '<button type="button" data-authmode="signin" class="'+(mode==="signin"?"on":"")+'">'+esc(t().tabSignIn)+'</button>'
@@ -1800,7 +1800,7 @@ function inviteSheet(){
 window.__showAuth = function(user){
   currentUser = user || null;
   householdMeta = null;
-  authMode = "signin";
+  authMode = pendingJoinCode ? "create" : "signin";
   setGate("auth");
 };
 window.__showSetup = function(user){
@@ -1936,6 +1936,7 @@ render();
   let socketConnected = false;
   let flowGeneration = 0;
   let joinSheetShownFor = null;
+  let pendingSignUpName = "";
 
   function publicUser(u){
     return u ? {uid:u.uid, email:u.email || "", name:u.displayName || ""} : null;
@@ -2106,9 +2107,7 @@ render();
     const code = pendingJoinCode();
     if(code){
       try{
-        const inv = await fetchInvite(code);
-        if(gen !== flowGeneration) return;
-        window.__showJoin(user, inv);
+        await window.fbAuth.joinHousehold(code);
         return;
       }catch(e){
         clearPendingJoinStorage();
@@ -2156,6 +2155,7 @@ render();
       await signInWithEmailAndPassword(auth, email, password);
     },
     async signUp(name, email, password){
+      pendingSignUpName = name;
       const cred = await createUserWithEmailAndPassword(auth, email, password);
       try{ await updateProfile(cred.user, {displayName:name}); }catch(e){}
       currentUser = {uid:cred.user.uid, email:email, name:name};
@@ -2219,7 +2219,7 @@ render();
       }
       const updates = {};
       updates["households/" + inv.householdId + "/members/" + currentUser.uid] = {
-        name: currentUser.name || "",
+        name: currentUser.name || pendingSignUpName || "",
         email: currentUser.email || "",
         role: "member",
         joinedAt: Date.now(),
@@ -2227,7 +2227,7 @@ render();
       };
       updates["users/" + currentUser.uid + "/householdId"] = inv.householdId;
       updates["users/" + currentUser.uid + "/email"] = currentUser.email || "";
-      updates["users/" + currentUser.uid + "/name"] = currentUser.name || "";
+      updates["users/" + currentUser.uid + "/name"] = currentUser.name || pendingSignUpName || "";
       if(householdId && householdMeta && householdMeta.ownerUid !== currentUser.uid){
         updates["households/" + householdId + "/members/" + currentUser.uid] = null;
       }
