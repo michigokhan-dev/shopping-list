@@ -1,4 +1,4 @@
-<!doctype html>
+<<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
@@ -126,6 +126,9 @@ h2{font-size:1.08rem;margin:0 0 4px;letter-spacing:-.01em}
 .qty button{width:38px;height:44px;font-size:1.25rem;font-weight:800;color:var(--green-dark);border-radius:10px}
 .qty .qv{min-width:26px;text-align:center;font-weight:800}
 .xbtn{width:38px;height:44px;flex:0 0 auto;color:var(--muted);font-size:1.15rem;border-radius:10px}
+.item .by-avatar{width:26px;height:26px;border-radius:50%;object-fit:cover;background:#f0f0f0;color:#111;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.78rem;flex:0 0 auto;border:1.5px solid #111}
+.clear-bought{float:right;background:#111;color:#fff;border-radius:999px;padding:6px 14px;font-weight:800;font-size:.8rem;text-transform:none;letter-spacing:0}
+.aisle-head{color:var(--muted);font-weight:800;font-size:.8rem;margin:14px 2px 6px;text-transform:uppercase;letter-spacing:.06em}
 .done-head{color:var(--muted);font-weight:800;font-size:.85rem;margin:16px 2px 8px;text-transform:uppercase;letter-spacing:.06em}
 .searchbox{position:relative}
 .searchbox input{
@@ -134,6 +137,8 @@ h2{font-size:1.08rem;margin:0 0 4px;letter-spacing:-.01em}
 }
 .searchbox input:focus{border-color:var(--green)}
 .searchbox .mag{position:absolute;left:15px;top:50%;transform:translateY(-50%);font-size:1.15rem;pointer-events:none}
+.searchbox .mic{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;background:#111;color:#fff;display:flex;align-items:center;justify-content:center}
+.searchbox input{padding-right:56px}
 .results{background:var(--surface);border-radius:16px;box-shadow:var(--shadow);margin-top:8px;overflow:hidden}
 .result{display:flex;align-items:center;gap:12px;width:100%;padding:8px 12px 8px 8px;text-align:left;border-top:1px solid var(--line);min-height:64px}
 .result:first-child{border-top:0}
@@ -385,7 +390,7 @@ en:{
   pasteBtn:"Paste list", pasteSub:"from WhatsApp",
   waBtn:"Send list", waSub:"on WhatsApp",
   finBtn:"Finished ✓", finSub:"refresh the list",
-  added:function(n){return n+" added ✓";},
+  added:function(n){return n+" added ✓";}, alreadyIn:function(n,q){return n+" is already in the list — quantity is now "+q;}, clearBought:"Clear bought", clearBoughtQ:function(n){return "Remove "+n+" bought item(s) from the list?";}, voiceAdd:"Add by voice", voiceListening:"Listening… say the products", voiceAdded:function(n){return n+" product(s) added by voice ✓";}, voiceNone:"I did not catch that. Try again.", voiceNoSupport:"Voice add is not supported on this phone/browser.",
   removed:function(n){return n+" removed";},
   deletedSaved:function(n){return n+" deleted from saved products";},
   helpHomeT:"📱 Add to home screen",
@@ -473,7 +478,7 @@ id:{
   pasteBtn:"Tempel daftar", pasteSub:"dari WhatsApp",
   waBtn:"Kirim daftar", waSub:"lewat WhatsApp",
   finBtn:"Selesai ✓", finSub:"perbarui daftar",
-  added:function(n){return n+" ditambahkan ✓";},
+  added:function(n){return n+" ditambahkan ✓";}, alreadyIn:function(n,q){return n+" sudah ada di daftar — jumlahnya sekarang "+q;}, clearBought:"Hapus yang sudah dibeli", clearBoughtQ:function(n){return "Hapus "+n+" barang yang sudah dibeli dari daftar?";}, voiceAdd:"Tambah dengan suara", voiceListening:"Mendengarkan… sebutkan produknya", voiceAdded:function(n){return n+" produk ditambahkan dengan suara ✓";}, voiceNone:"Tidak terdengar. Coba lagi.", voiceNoSupport:"Tambah suara tidak didukung di ponsel/browser ini.",
   removed:function(n){return n+" dihapus";},
   deletedSaved:function(n){return n+" dihapus dari produk tersimpan";},
   helpHomeT:"📱 Tambah ke layar utama",
@@ -734,7 +739,8 @@ function normalizeShared(data){
           k: i.k || null,
           n: i.n || null,
           q: Math.max(1, parseInt(i.q, 10) || 1),
-          done: !!i.done
+          done: !!i.done,
+          by: i.by || null
         };
       })
     };
@@ -924,11 +930,12 @@ function addToList(ref, qty, silent){
   if(!s){ toast(t().addShopFirst); addShopSheet(); return; }
   var id = refId(ref);
   var ex = s.items.filter(function(i){ return refId(i)===id; })[0];
-  if(ex){ ex.q += (qty||1); ex.done = false; }
-  else s.items.push({uid:uid(), k:ref.k||null, n:ref.n||null, q:qty||1, done:false});
+  var wasIn = !!(ex && !ex.done);
+  if(ex){ ex.q += (qty||1); ex.done = false; ex.by = null; }
+  else s.items.push({uid:uid(), k:ref.k||null, n:ref.n||null, q:qty||1, done:false, by:null});
   ensureCustomProduct(ref);
   persist(); render();
-  if(!silent) toast(t().added(refName(ref,state.lang)));
+  if(!silent) toast(wasIn ? t().alreadyIn(refName(ref,state.lang), ex.q) : t().added(refName(ref,state.lang)));
 }
 function matchCatalogExact(text){
   var q = fold(text);
@@ -948,6 +955,17 @@ function toast(msg){
 }
 
 /* ---------- rendering ---------- */
+function memberName(uidKey){
+  var pr = (state.profiles || {})[uidKey] || {};
+  if(pr.name) return pr.name;
+  var m = householdMeta && householdMeta.members ? householdMeta.members[uidKey] : null;
+  return (m && (m.name || m.email)) || "";
+}
+function aisleOrder(item){
+  var order = {4:0, 5:1, 3:2, 1:3, 8:4, 2:5, 6:6, 7:7, 0:8};
+  if(item.k && BYKEY[item.k]) return order[BYKEY[item.k].g] != null ? order[BYKEY[item.k].g] : 8;
+  return 9;
+}
 function itemHtml(item){
   var L = state.lang, name = refName(item,L), other = refOther(item,L);
   return '<div class="item'+(item.done?" done":"")+'">'
@@ -955,6 +973,7 @@ function itemHtml(item){
     +   thumbHtml(item,"thumb")
     +   '<span class="txt"><span class="name">'+esc(name)+'</span>'
     +   '</span>'
+    +   (item.done && item.by ? avatarHtml(item.by, memberName(item.by), "by-avatar") : "")
     +   '<span class="check" aria-hidden="true">'+(item.done?"✓":"")+'</span>'
     + '</button>'
     + '<span class="qty">'
@@ -1068,14 +1087,30 @@ function render(){
   }else if(!total){
     h += '<div class="empty"><b>'+esc(t().emptyTitle(s.name))+'</b>'+esc(t().emptyHint)+'</div>';
   }else{
-    h += open.map(itemHtml).join("");
-    if(done.length) h += '<div class="done-head">'+esc(t().doneHead)+'</div>' + done.map(itemHtml).join("");
+    var sortedOpen = open.slice().sort(function(a,b){
+      return aisleOrder(a) - aisleOrder(b)
+        || refName(a,L).localeCompare(refName(b,L), L==="id" ? "id" : "en", {sensitivity:"base"});
+    });
+    var lastAisle = -1;
+    sortedOpen.forEach(function(item){
+      var ao = aisleOrder(item);
+      if(ao !== lastAisle){
+        lastAisle = ao;
+        var g = item.k && BYKEY[item.k] ? BYKEY[item.k].g : null;
+        if(g != null && g !== 0) h += '<div class="aisle-head">'+esc(GROUPS[g][L])+'</div>';
+      }
+      h += itemHtml(item);
+    });
+    if(done.length) h += '<div class="done-head">'+esc(t().doneHead)
+      + '<button type="button" class="clear-bought" data-act="clear-bought">'+esc(t().clearBought)+'</button></div>'
+      + done.map(itemHtml).join("");
   }
   h += '</section>';
 
   h += '<section><h2>'+esc(t().addProduct)+'</h2>'
      + '<div class="searchbox"><span class="mag" aria-hidden="true">🔍</span>'
-     + '<input id="search" type="text" autocomplete="off" placeholder="'+esc(t().searchPh)+'" aria-label="'+esc(t().addProduct)+'" /></div>'
+     + '<input id="search" type="text" autocomplete="off" placeholder="'+esc(t().searchPh)+'" aria-label="'+esc(t().addProduct)+'" />'
+     + '<button type="button" class="mic" data-act="voice" aria-label="'+esc(t().voiceAdd)+'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button></div>'
      + '<div id="results"></div></section>';
 
   /* Ready-made products: catalog photo products + this family's own
@@ -1894,6 +1929,35 @@ window.__joinSheet = joinSheet;
 window.__toast = toast;
 window.__removedFromFamily = function(){ toast(t().removedFromFamily); };
 
+function voiceAdd(){
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ toast(t().voiceNoSupport); return; }
+  var rec = new SR();
+  rec.lang = state.lang === "id" ? "id-ID" : "en-GB";
+  rec.interimResults = false;
+  rec.maxAlternatives = 1;
+  toast(t().voiceListening);
+  rec.onresult = function(ev){
+    var text = ev.results[0][0].transcript || "";
+    var parts = text.split(/,|\band\b|\bdan\b|\bve\b/i).map(function(x){ return x.trim(); }).filter(Boolean);
+    var added = 0;
+    parts.forEach(function(part){
+      var p = matchCatalogExact(part);
+      if(!p){
+        var q = fold(part);
+        p = PRODUCTS.filter(function(pr){
+          return fold(pr.en).indexOf(q) > -1 || fold(pr.id).indexOf(q) > -1 || fold(pr.tr).indexOf(q) > -1;
+        })[0] || null;
+      }
+      if(p){ addToList({k:p.k}, 1, true); added++; }
+      else if(part){ addToList({n:part}, 1, true); added++; }
+    });
+    toast(added ? t().voiceAdded(added) : t().voiceNone);
+  };
+  rec.onerror = function(){ toast(t().voiceNone); };
+  try{ rec.start(); }catch(e){ toast(t().voiceNoSupport); }
+}
+
 /* long-press a product -> iPhone-style wiggle delete mode */
 var pressTimer = null, pressStart = null;
 document.addEventListener("pointerdown", function(ev){
@@ -1951,6 +2015,16 @@ document.addEventListener("click", function(ev){
   if(act==="camera"){ pickPhoto("gal", function(data){ ownProductSheet(data); }); return; }
   if(act==="invite"){ inviteSheet(); return; }
   if(act==="profile"){ profileSheet(); return; }
+  if(act==="clear-bought"){
+    var sh2 = shop(); if(!sh2) return;
+    var nDone = sh2.items.filter(function(i){ return i.done; }).length;
+    confirmSheet(t().clearBoughtQ(nDone), t().clearBought, function(){
+      sh2.items = sh2.items.filter(function(i){ return !i.done; });
+      persist(); render();
+    });
+    return;
+  }
+  if(act==="voice"){ voiceAdd(); return; }
   if(act==="profile-photo"){ document.getElementById("fileProfile").click(); return; }
   if(act==="finish"){ finishSheet(); return; }
   if(act==="wiggle-done"){ wiggleMode = false; render(); return; }
@@ -1985,7 +2059,11 @@ document.addEventListener("click", function(ev){
   if(!s) return;
   var item = s.items.filter(function(i){ return i.uid===el.getAttribute("data-uid"); })[0];
   if(!item) return;
-  if(act==="toggle"){ item.done = !item.done; persist(); render(); }
+  if(act==="toggle"){
+    item.done = !item.done;
+    item.by = item.done && currentUser ? currentUser.uid : null;
+    persist(); render();
+  }
   else if(act==="inc"){ item.q++; persist(); render(); }
   else if(act==="dec"){ if(item.q>1) item.q--; persist(); render(); }
   else if(act==="remove"){
