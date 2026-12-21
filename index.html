@@ -1,4 +1,4 @@
-<!doctype html>
+<<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
@@ -274,11 +274,29 @@ details.group .inner{padding:0 12px 14px}
 
 /* v2: accounts, family invite, bottom navbar */
 body.gate{padding-bottom:44px}
-body.gate .shops,body.gate .sync-status,body.gate .bottombar,body.gate .members-row{display:none}
-.auth-wrap{max-width:500px;margin:26px auto 0}
-.auth-card{background:var(--surface);border-radius:22px;box-shadow:var(--shadow);padding:24px 20px}
-.auth-card h1{font-size:1.55rem;margin:0 0 6px;letter-spacing:-.02em}
-.auth-card .sub{color:var(--muted);line-height:1.55;margin:0 0 16px}
+body.gate .topbar,body.gate .bottombar{display:none}
+body.gate{background:#f3efe6}
+.auth-wrap{max-width:480px;margin:0 auto;min-height:calc(100dvh - 72px);display:flex;align-items:center}.auth-card{width:100%}
+.auth-card{background:#fdfbf6;border:1px solid #e3dccb;border-radius:2px;box-shadow:none;padding:26px 24px 30px;color:#26241f}
+.auth-card h1{font-family:Georgia,"Times New Roman",serif;font-weight:500;font-size:2rem;margin:18px 0 8px;letter-spacing:0;text-align:center;color:#26241f}
+.auth-card .sub{color:#7a7568;line-height:1.5;margin:0 0 26px;text-align:center;font-size:.95rem}
+.auth-card .langseg{background:transparent;border:1px solid #ddd5c2}
+.auth-card .langseg button.on{background:#26241f;color:#fff}
+.auth-card .field{margin-top:16px}
+.auth-card .field label{font-weight:500;font-size:.92rem;margin-bottom:7px;color:#26241f}
+.auth-card .field input[type=text],.auth-card .field input[type=email],.auth-card .field input[type=password]{
+  background:#fff;border:1px solid #d8d0bd;border-radius:0;padding:12px 14px;font-size:.96rem;min-height:48px;color:#26241f}
+.auth-card .field input::placeholder{color:#a8a294}
+.auth-card .field input:focus{border-color:#26241f}
+.auth-card .primary{background:#26241f;color:#fff;border-radius:0;text-transform:uppercase;letter-spacing:.28em;font-weight:600;font-size:.86rem;padding:15px;margin-top:20px;min-height:52px}
+.auth-card .linkbtn{color:#26241f;font-weight:500}
+.pass-wrap{position:relative}
+.pass-wrap input{padding-right:74px!important}
+.pass-show{position:absolute;right:8px;top:50%;transform:translateY(-50%);padding:8px 10px;font-weight:500;color:#26241f}
+.forgot-row{text-align:right;margin-top:12px}
+.forgot-row .linkbtn{padding:2px 0}
+.auth-switch{text-align:center;margin-top:26px}
+.auth-switch .linkbtn{font-size:.96rem;padding:4px}
 .auth-tabs{display:flex;background:var(--surface2);border-radius:999px;padding:4px;margin-bottom:8px}
 .auth-tabs button{flex:1;border-radius:999px;padding:11px 8px;font-weight:800;color:var(--muted)}
 .auth-tabs button.on{background:var(--green);color:#fff}
@@ -539,16 +557,16 @@ Object.assign(STR.en, {
   deleteSavedLbl:function(n){return "Delete "+n+" from Products";},
   inviteBtn:"Invite", cameraBtn:"Camera",
   loadingT:"Shopping List", loadingSub:"Connecting… If this stays here, check your internet and open the page again.",
-  signInT:"Welcome back", signInSub:"Sign in with your email and password to see your family shopping list.",
+  signInT:"Welcome back", signInSub:"Sign in to your account",
   createT:"Create account", createSub:"Create your own account. Then create your family list, or join your family's list with an invite link.",
   forgotT:"Forgot password", forgotSub:"Write your email and we will send you a link to choose a new password.",
   tabSignIn:"Sign in", tabCreate:"Create account",
   yourName:"Your name", namePh:"For example: Gokhan",
-  email:"Email", emailPh:"you@example.com",
-  password:"Password", passwordPh:"At least 6 characters",
+  email:"Email address", emailPh:"you@example.com",
+  password:"Password", passwordPh:"Enter your password",
   passwordAgain:"Password again",
   signInGo:"Sign in", createGo:"Create account", forgotGo:"Send reset email",
-  forgotLink:"Forgot password?", backToSignIn:"Back to sign in",
+  forgotLink:"Forgot password?", backToSignIn:"Back to sign in", showPass:"Show", hidePass:"Hide", createAccountLink:"Create an account", haveAccountLink:"Sign in",
   invitedNotice:"You were invited to a family shopping list. Create your account and you will go straight into that list — no extra steps.",
   resetSent:"If an account exists for that email, a password reset link is on its way. Check your inbox and spam folder.",
   passMismatch:"The two passwords are not the same.",
@@ -611,16 +629,16 @@ Object.assign(STR.id, {
   deleteSavedLbl:function(n){return "Hapus "+n+" dari Produk";},
   inviteBtn:"Undang", cameraBtn:"Kamera",
   loadingT:"Daftar Belanja", loadingSub:"Menghubungkan… Kalau tetap di sini, periksa internetmu dan buka lagi halamannya.",
-  signInT:"Selamat datang kembali", signInSub:"Masuk dengan email dan kata sandimu untuk melihat daftar belanja keluarga.",
+  signInT:"Selamat datang kembali", signInSub:"Masuk ke akunmu",
   createT:"Buat akun", createSub:"Buat akunmu sendiri. Lalu buat daftar keluargamu, atau gabung ke daftar keluarga dengan tautan undangan.",
   forgotT:"Lupa kata sandi", forgotSub:"Tulis emailmu dan kami kirim tautan untuk membuat kata sandi baru.",
   tabSignIn:"Masuk", tabCreate:"Buat akun",
   yourName:"Namamu", namePh:"Misalnya: Gokhan",
-  email:"Email", emailPh:"kamu@contoh.com",
-  password:"Kata sandi", passwordPh:"Minimal 6 karakter",
+  email:"Alamat email", emailPh:"kamu@contoh.com",
+  password:"Kata sandi", passwordPh:"Masukkan kata sandimu",
   passwordAgain:"Kata sandi lagi",
   signInGo:"Masuk", createGo:"Buat akun", forgotGo:"Kirim email reset",
-  forgotLink:"Lupa kata sandi?", backToSignIn:"Kembali masuk",
+  forgotLink:"Lupa kata sandi?", backToSignIn:"Kembali masuk", showPass:"Lihat", hidePass:"Sembunyi", createAccountLink:"Buat akun", haveAccountLink:"Masuk",
   invitedNotice:"Kamu diundang ke daftar belanja keluarga. Buat akunmu dan kamu langsung masuk ke daftar itu — tanpa langkah tambahan.",
   resetSent:"Kalau ada akun dengan email itu, tautan reset kata sandi sedang dikirim. Periksa kotak masuk dan folder spam.",
   passMismatch:"Kedua kata sandinya tidak sama.",
@@ -1521,11 +1539,6 @@ function renderAuth(app){
   var title = mode==="create" ? t().createT : mode==="forgot" ? t().forgotT : t().signInT;
   var sub = mode==="create" ? t().createSub : mode==="forgot" ? t().forgotSub : t().signInSub;
   var h = '<div class="auth-wrap"><div class="auth-card">'+langPickerHtml()+'<h1>'+esc(title)+'</h1><p class="sub">'+esc(sub)+'</p>';
-  if(mode !== "forgot"){
-    h += '<div class="auth-tabs" role="tablist">'
-      + '<button type="button" data-authmode="signin" class="'+(mode==="signin"?"on":"")+'">'+esc(t().tabSignIn)+'</button>'
-      + '<button type="button" data-authmode="create" class="'+(mode==="create"?"on":"")+'">'+esc(t().tabCreate)+'</button></div>';
-  }
   h += '<form id="authForm" novalidate>';
   if(mode === "create"){
     h += '<div class="field"><label for="authName">'+esc(t().yourName)+'</label>'
@@ -1535,7 +1548,11 @@ function renderAuth(app){
     + '<input type="email" id="authEmail" placeholder="'+esc(t().emailPh)+'" autocomplete="email" inputmode="email" /></div>';
   if(mode !== "forgot"){
     h += '<div class="field"><label for="authPass">'+esc(t().password)+'</label>'
-      + '<input type="password" id="authPass" placeholder="'+esc(t().passwordPh)+'" autocomplete="'+(mode==="create"?"new-password":"current-password")+'" /></div>';
+      + '<div class="pass-wrap"><input type="password" id="authPass" placeholder="'+esc(t().passwordPh)+'" autocomplete="'+(mode==="create"?"new-password":"current-password")+'" />'
+      + '<button type="button" class="pass-show" id="passShow">'+esc(t().showPass)+'</button></div></div>';
+    if(mode === "signin"){
+      h += '<div class="forgot-row"><button type="button" class="linkbtn" id="authForgot">'+esc(t().forgotLink)+'</button></div>';
+    }
   }
   if(mode === "create"){
     h += '<div class="field"><label for="authPass2">'+esc(t().passwordAgain)+'</label>'
@@ -1545,9 +1562,11 @@ function renderAuth(app){
     + '<button type="submit" class="primary" id="authGo">'
     + esc(mode==="create" ? t().createGo : mode==="forgot" ? t().forgotGo : t().signInGo) + '</button></form>';
   if(mode === "signin"){
-    h += '<button type="button" class="linkbtn" id="authForgot">'+esc(t().forgotLink)+'</button>';
+    h += '<div class="auth-switch"><button type="button" class="linkbtn" id="authToCreate">'+esc(t().createAccountLink)+'</button></div>';
+  }else if(mode === "create"){
+    h += '<div class="auth-switch"><button type="button" class="linkbtn" id="authBack">'+esc(t().haveAccountLink)+'</button></div>';
   }else if(mode === "forgot"){
-    h += '<button type="button" class="linkbtn" id="authBack">'+esc(t().backToSignIn)+'</button>';
+    h += '<div class="auth-switch"><button type="button" class="linkbtn" id="authBack">'+esc(t().backToSignIn)+'</button></div>';
   }
   h += '</div></div>';
   app.innerHTML = h;
@@ -1555,6 +1574,15 @@ function renderAuth(app){
   bindLangPicker(app);
   app.querySelectorAll("[data-authmode]").forEach(function(b){
     b.addEventListener("click", function(){ authMode = b.getAttribute("data-authmode"); renderGate(); });
+  });
+  var toCreate = document.getElementById("authToCreate");
+  if(toCreate) toCreate.addEventListener("click", function(){ authMode = "create"; renderGate(); });
+  var passShow = document.getElementById("passShow");
+  if(passShow) passShow.addEventListener("click", function(){
+    var inp = document.getElementById("authPass");
+    var showing = inp.type === "text";
+    inp.type = showing ? "password" : "text";
+    passShow.textContent = showing ? t().showPass : t().hidePass;
   });
   var forgot = document.getElementById("authForgot");
   if(forgot) forgot.addEventListener("click", function(){ authMode = "forgot"; renderGate(); });
