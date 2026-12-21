@@ -903,7 +903,7 @@ function itemHtml(item){
     + '<button type="button" class="main" data-act="toggle" data-uid="'+item.uid+'" aria-label="'+esc(item.done?t().markUndone(name):t().markDone(name))+'">'
     +   thumbHtml(item,"thumb")
     +   '<span class="txt"><span class="name">'+esc(name)+'</span>'
-    +   (other?'<span class="other">'+esc(other)+'</span>':"")+'</span>'
+    +   '</span>'
     +   '<span class="check" aria-hidden="true">'+(item.done?"✓":"")+'</span>'
     + '</button>'
     + '<span class="qty">'
@@ -924,7 +924,7 @@ function cardHtml(ref, opts){
     + '<button type="button" data-act="add" data-k="'+esc(ref.k||"")+'" data-n="'+esc(ref.n||"")+'" aria-label="'+esc(t().addToList(name))+'" style="display:block;width:100%;padding:0;text-align:left">'
     + (ph ? '<img class="ph" src="'+esc(ph)+'" alt="" loading="lazy" />'
           : (spriteHtml(ref,"ph") || '<span class="noimg" aria-hidden="true">'+esc((name||"?").charAt(0).toLocaleUpperCase())+'</span>'))
-    + '<span class="cn">'+esc(name)+(other?'<span>'+esc(other)+'</span>':"")+'</span>'
+    + '<span class="cn">'+esc(name)+'</span>'
     + '</button>';
   if(inItem) h += '<span class="badge">'+esc(t().inList(inItem.q))+'</span>';
   if(opts.custom){
@@ -937,7 +937,7 @@ function chipHtml(p){
   var inItem = s ? s.items.filter(function(i){ return i.k===p.k && !i.done; })[0] : null;
   var other = p[L==="en"?"id":"en"];
   return '<button type="button" class="chip'+(inItem?" inlist":"")+'" data-act="add" data-k="'+p.k+'" data-n="" aria-label="'+esc(t().addToList(p[L]))+'">'
-    + esc(p[L]) + (other!==p[L]?'<span>'+esc(other)+'</span>':"")
+    + esc(p[L])
     + (inItem?' <span>· '+inItem.q+'</span>':"") + '</button>';
 }
 
@@ -1086,7 +1086,7 @@ function renderResults(qRaw){
     var name = refName(r.ref,L), other = refOther(r.ref,L), ph = refPhoto(r.ref);
     return '<button type="button" class="result" data-act="add" data-k="'+esc(r.ref.k||"")+'" data-n="'+esc(r.ref.n||"")+'" aria-label="'+esc(t().addToList(name))+'">'
       + (ph?'<img src="'+esc(ph)+'" alt="" />':(spriteHtml(r.ref,"") || '<span class="initial" aria-hidden="true">'+esc(name.charAt(0).toLocaleUpperCase())+'</span>'))
-      + '<span class="rn"><b>'+esc(name)+'</b>'+(other?'<span>'+esc(other)+'</span>':"")+'</span>'
+      + '<span class="rn"><b>'+esc(name)+'</b></span>'
       + '<span class="plus" aria-hidden="true">+</span></button>';
   }).join("");
   var exact = matchCatalogExact(qRaw.trim())
@@ -1412,12 +1412,22 @@ function restoreInputs(vals){
     if(el) el.value = vals[id];
   });
 }
+function langPickerHtml(){
+  return '<div class="langseg" role="group" aria-label="Language / Bahasa" style="justify-content:center;margin:0 0 16px">'
+    + '<button type="button" data-gatelang="en" class="'+(state.lang==="en"?"on":"")+'">English</button>'
+    + '<button type="button" data-gatelang="id" class="'+(state.lang==="id"?"on":"")+'">Bahasa Indonesia</button></div>';
+}
+function bindLangPicker(app){
+  app.querySelectorAll("[data-gatelang]").forEach(function(b){
+    b.addEventListener("click", function(){ state.lang = b.getAttribute("data-gatelang"); persist(); renderGate(); });
+  });
+}
 function renderGate(){
   if(appReady) return;
   gateChrome();
   var app = document.getElementById("app");
   if(gateScreen.type === "loading"){
-    app.innerHTML = '<div class="auth-wrap"><div class="auth-card"><h1>'+esc(t().loadingT)+'</h1>'
+    app.innerHTML = '<div class="auth-wrap"><div class="auth-card">'+langPickerHtml()+'<h1>'+esc(t().loadingT)+'</h1>'
       + '<p class="sub">'+esc(t().loadingSub)+'</p></div></div>';
     return;
   }
@@ -1430,7 +1440,7 @@ function renderAuth(app){
   var mode = authMode;
   var title = mode==="create" ? t().createT : mode==="forgot" ? t().forgotT : t().signInT;
   var sub = mode==="create" ? t().createSub : mode==="forgot" ? t().forgotSub : t().signInSub;
-  var h = '<div class="auth-wrap"><div class="auth-card"><h1>'+esc(title)+'</h1><p class="sub">'+esc(sub)+'</p>';
+  var h = '<div class="auth-wrap"><div class="auth-card">'+langPickerHtml()+'<h1>'+esc(title)+'</h1><p class="sub">'+esc(sub)+'</p>';
   if(pendingJoinCode) h += '<div class="invite-notice">👥 '+esc(t().invitedNotice)+'</div>';
   if(mode !== "forgot"){
     h += '<div class="auth-tabs" role="tablist">'
@@ -1463,6 +1473,7 @@ function renderAuth(app){
   h += '</div></div>';
   app.innerHTML = h;
   restoreInputs(vals);
+  bindLangPicker(app);
   app.querySelectorAll("[data-authmode]").forEach(function(b){
     b.addEventListener("click", function(){ authMode = b.getAttribute("data-authmode"); renderGate(); });
   });
@@ -1510,7 +1521,7 @@ function legacyImportAvailable(){
 function renderSetup(app){
   var vals = preserveInputs(["familyName","joinCodeIn"]);
   var canImport = legacyImportAvailable();
-  var h = '<div class="auth-wrap"><div class="auth-card"><h1>'+esc(t().setupT)+'</h1>'
+  var h = '<div class="auth-wrap"><div class="auth-card">'+langPickerHtml()+'<h1>'+esc(t().setupT)+'</h1>'
     + '<p class="sub">'+esc(t().setupSub)+'</p>'
     + '<form id="createFamilyForm" novalidate>'
     + '<div class="field"><label for="familyName">'+esc(t().familyName)+'</label>'
@@ -1531,6 +1542,7 @@ function renderSetup(app){
   }
   h += '</div></div>';
   app.innerHTML = h;
+  bindLangPicker(app);
   restoreInputs(vals);
   function show(text){
     var msg = document.getElementById("setupMsg");
@@ -1561,13 +1573,14 @@ function renderSetup(app){
   if(so) so.addEventListener("click", function(){ window.fbAuth.signOut(); });
 }
 function renderJoin(app, invite){
-  var h = '<div class="auth-wrap"><div class="auth-card"><h1>'+esc(t().joinConfirmT(invite.householdName || ""))+'</h1>'
+  var h = '<div class="auth-wrap"><div class="auth-card">'+langPickerHtml()+'<h1>'+esc(t().joinConfirmT(invite.householdName || ""))+'</h1>'
     + '<p class="sub">'+esc(t().joinConfirmSub(invite.createdByName || ""))+'</p>'
     + '<div class="formmsg" id="joinMsg" role="alert"></div>'
     + '<button type="button" class="primary" id="joinYes">'+esc(t().joinYes)+'</button>'
     + '<button type="button" class="secondary" id="joinNo">'+esc(t().notNow)+'</button>'
     + '</div></div>';
   app.innerHTML = h;
+  bindLangPicker(app);
   document.getElementById("joinYes").addEventListener("click", function(){
     var btn = this; btn.disabled = true;
     window.fbAuth.joinHousehold(pendingJoinCode).then(function(){
