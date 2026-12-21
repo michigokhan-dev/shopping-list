@@ -51,6 +51,8 @@ input,textarea{font:inherit;color:var(--ink)}
 .langseg{display:flex;background:var(--surface2);border-radius:999px;padding:3px;margin-left:auto}
 .langseg button{padding:6px 14px;border-radius:999px;font-weight:700;font-size:.86rem;color:var(--muted);min-height:36px}
 .langseg button.on{background:var(--green);color:#fff}
+.signout-btn{font-weight:700;font-size:.86rem;color:var(--red);padding:6px 2px;min-height:36px;white-space:nowrap}
+body.gate .signout-btn{display:none}
 .brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:1.02rem;letter-spacing:-.01em}
 .brand img{width:34px;height:34px;border-radius:9px;object-fit:cover}
 .shops{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -317,6 +319,7 @@ body.gate .shops,body.gate .sync-status,body.gate .bottombar,body.gate .members-
       <button id="langEn" type="button">English</button>
       <button id="langId" type="button">Bahasa Indonesia</button>
     </div>
+    <button id="signOutBtn" type="button" class="signout-btn">Sign out</button>
   </div>
   <div class="members-row" id="membersRow"></div>
   <div class="shops" id="shopTabs"></div>
@@ -1005,6 +1008,7 @@ function render(){
   document.getElementById("brandName").textContent = t().brand;
   document.getElementById("langEn").className = L==="en"?"on":"";
   document.getElementById("langId").className = L==="id"?"on":"";
+  document.getElementById("signOutBtn").textContent = t().signOut;
 
   var tabs = state.shops.map(function(sh){
     var open = sh.items.filter(function(i){return !i.done;}).length;
@@ -1889,6 +1893,9 @@ document.getElementById("langEn").addEventListener("click", function(){
 });
 document.getElementById("langId").addEventListener("click", function(){
   state.lang="id"; persist(); render();
+});
+document.getElementById("signOutBtn").addEventListener("click", function(){
+  if(window.fbAuth) window.fbAuth.signOut();
 });
 document.addEventListener("keydown", function(ev){
   if(ev.key==="Escape") closeSheet();
