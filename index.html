@@ -568,7 +568,7 @@ Object.assign(STR.en, {
   deleteSavedQ:function(n){return "Delete \u201C"+n+"\u201D from Products? Items already on a list stay there.";},
   deletedSaved:function(n){return n+" deleted from Products";},
   deleteSavedLbl:function(n){return "Delete "+n+" from Products";},
-  inviteBtn:"Invite", cameraBtn:"Camera", profileBtn:"Profile", usersBtn:"Users", userCountT:"Registered users", userCountSub:"People who have created an account in the app.", changePhoto:"Change profile photo",
+  inviteBtn:"Invite", cameraBtn:"Camera", profileBtn:"Profile", usersBtn:"Users", suggestionBtn:"Suggestion", suggestionT:"Your suggestion", suggestionSub:"What feature would you like to see in the app? Write it here and send it to us.", suggestionPh:"I would like…", suggestionSend:"Send suggestion", suggestionSent:"Thank you! Your suggestion was sent ✓", suggestionsT:"Suggestions from users", noSuggestions:"No suggestions yet.", userCountT:"Registered users", userCountSub:"People who have created an account in the app.", changePhoto:"Change profile photo",
   loadingT:"Shopping List", loadingSub:"Connecting… If this stays here, check your internet and open the page again.",
   signInT:"Welcome back", signInSub:"Sign in to your account",
   createT:"Create account", createSub:"Create your own account. Then create your family list, or join your family's list with an invite link.",
@@ -644,7 +644,7 @@ Object.assign(STR.id, {
   deleteSavedQ:function(n){return "Hapus \u201C"+n+"\u201D dari Produk? Barang yang sudah di daftar tetap di sana.";},
   deletedSaved:function(n){return n+" dihapus dari Produk";},
   deleteSavedLbl:function(n){return "Hapus "+n+" dari Produk";},
-  inviteBtn:"Undang", cameraBtn:"Kamera", profileBtn:"Profil", usersBtn:"Pengguna", userCountT:"Pengguna terdaftar", userCountSub:"Orang yang sudah membuat akun di aplikasi.", changePhoto:"Ganti foto profil",
+  inviteBtn:"Undang", cameraBtn:"Kamera", profileBtn:"Profil", usersBtn:"Pengguna", suggestionBtn:"Saran", suggestionT:"Saranmu", suggestionSub:"Fitur apa yang ingin kamu lihat di aplikasi? Tulis di sini dan kirim ke kami.", suggestionPh:"Saya ingin…", suggestionSend:"Kirim saran", suggestionSent:"Terima kasih! Saranmu sudah terkirim ✓", suggestionsT:"Saran dari pengguna", noSuggestions:"Belum ada saran.", userCountT:"Pengguna terdaftar", userCountSub:"Orang yang sudah membuat akun di aplikasi.", changePhoto:"Ganti foto profil",
   loadingT:"Daftar Belanja", loadingSub:"Menghubungkan… Kalau tetap di sini, periksa internetmu dan buka lagi halamannya.",
   signInT:"Selamat datang kembali", signInSub:"Masuk ke akunmu",
   createT:"Buat akun", createSub:"Buat akunmu sendiri. Lalu buat daftar keluargamu, atau gabung ke daftar keluarga dengan tautan undangan.",
@@ -1177,6 +1177,7 @@ function render(){
   document.getElementById("bottomRow").innerHTML =
       '<button type="button" class="bbtn invite" data-act="invite"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5S13.9 16 14.5 19"/><circle cx="17" cy="9.5" r="2.4"/><path d="M16.5 14.7c2.2.2 3.6 1.6 4 4.3"/></svg></span>'+esc(t().inviteBtn)+'</button>'
     + '<button type="button" class="bbtn camera" data-act="camera"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.2"/></svg></span>'+esc(t().cameraBtn)+'</button>'
+    + '<button type="button" class="bbtn profile" data-act="suggestion"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.7 1 1.5 1 2.5h6c0-1 .2-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></span>'+esc(t().suggestionBtn)+'</button>'
     + (adminMode ? '<button type="button" class="bbtn profile" data-act="users"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20v-6M10 20V9M16 20v-9M22 20H2"/></svg></span>'+esc(t().usersBtn)+'</button>' : "")
     + '<button type="button" class="bbtn profile" data-act="profile"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4"/></svg></span>'+esc(t().profileBtn)+'</button>';
 
@@ -1861,10 +1862,27 @@ function inviteSheet(mode){
     });
   });
 }
+function suggestionSheet(){
+  openSheet('<h3>'+esc(t().suggestionT)+'</h3>'
+    + '<p class="hint">'+esc(t().suggestionSub)+'</p>'
+    + '<div class="field"><textarea id="suggestionText" rows="4" maxlength="1000" placeholder="'+esc(t().suggestionPh)+'"></textarea></div>'
+    + '<button type="button" class="primary" id="suggestionSend">'+esc(t().suggestionSend)+'</button>');
+  var input = document.getElementById("suggestionText");
+  setTimeout(function(){ input.focus(); }, 350);
+  document.getElementById("suggestionSend").addEventListener("click", function(){
+    var text = input.value.trim();
+    if(!text) return;
+    var btn = this; btn.disabled = true;
+    window.fbAuth.sendSuggestion(text).then(function(){
+      closeSheet(); toast(t().suggestionSent);
+    }, function(err){ btn.disabled = false; toast(authErrorText(err)); });
+  });
+}
 function usersSheet(){
   openSheet('<h3>'+esc(t().userCountT)+'</h3>'
     + '<p class="hint">'+esc(t().userCountSub)+'</p>'
-    + '<div style="font-size:3rem;font-weight:800;text-align:center;margin:18px 0" id="userCountNum">…</div>');
+    + '<div style="font-size:3rem;font-weight:800;text-align:center;margin:18px 0" id="userCountNum">…</div>'
+    + '<p class="hint"><b>'+esc(t().suggestionsT)+'</b></p><div id="suggestionList"></div>');
   window.fbAuth.userCount().then(function(n){
     var el = document.getElementById("userCountNum");
     if(el) el.textContent = n;
@@ -1872,6 +1890,13 @@ function usersSheet(){
     var el = document.getElementById("userCountNum");
     if(el) el.textContent = authErrorText(err);
   });
+  window.fbAuth.listSuggestions().then(function(list){
+    var el = document.getElementById("suggestionList");
+    if(!el) return;
+    el.innerHTML = list.length ? list.map(function(x){
+      return '<div class="memberrow"><div class="who"><b>'+esc(x.name || x.email || "")+'</b><span>'+esc(x.text)+'</span></div></div>';
+    }).join("") : '<p class="hint">'+esc(t().noSuggestions)+'</p>';
+  }, function(){});
 }
 /* Tap the top-left app icon 6 times quickly to reveal the Users button. */
 var brandTaps = 0, brandTapTimer = null;
@@ -2166,6 +2191,7 @@ document.addEventListener("click", function(ev){
   if(act==="invite"){ inviteSheet(); return; }
   if(act==="profile"){ profileSheet(); return; }
   if(act==="users"){ usersSheet(); return; }
+  if(act==="suggestion"){ suggestionSheet(); return; }
   if(act==="clear-bought"){
     var sh2 = shop(); if(!sh2) return;
     var nDone = sh2.items.filter(function(i){ return i.done; }).length;
@@ -2498,6 +2524,24 @@ render();
 
   window.fbAuth = {
     refresh: refreshFlow,
+    async sendSuggestion(text){
+      if(!currentUser) throw new Error("not signed in");
+      await push(ref(db, "suggestions/" + currentUser.uid), {
+        text:text, name:currentUser.name || "", email:currentUser.email || "",
+        createdAt:Date.now()
+      });
+    },
+    async listSuggestions(){
+      const snap = await get(ref(db, "suggestions"));
+      const val = snap.val() || {};
+      const list = [];
+      Object.keys(val).forEach(function(uidKey){
+        Object.keys(val[uidKey] || {}).forEach(function(id){
+          list.push(val[uidKey][id]);
+        });
+      });
+      return list.sort(function(a,b){ return (b.createdAt||0) - (a.createdAt||0); });
+    },
     async userCount(){
       const snap = await get(ref(db, "stats/users"));
       const val = snap.val() || {};
